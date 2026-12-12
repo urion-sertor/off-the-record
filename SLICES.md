@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- |
 | **S-01** | Esqueleto, Parser Exportify y Demo Anonimizada | `Completado` | *Walking skeleton*, CI y parser TDD con casos sucios reales |
 | **S-02** | Motor Estadístico, Cruces y `StoryDefinition` | `Completado` | Métricas exactas, deltas y contrato extensible de historias |
-| **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Pendiente` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
+| **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Completado` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
 | **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Pendiente` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
 | **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Pendiente` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
 | **S-06** | Pulido `impeccable`, CSP y Despliegue Cloudflare | `Pendiente` | Auditoría `360px`, headers CSP, Lighthouse y `README.md` |
@@ -72,7 +72,7 @@ flowchart LR
   - Sistema de tokens tipográficos/color y diccionarios `es` / `en`.
   - Portada con guía visual Exportify, dropzone principal obligatorio + dropzones opcionales (`Liked Songs`, `Saved Albums`, playlists extra con selector de rol) + botón **"Probar con biblioteca de ejemplo"**.
   - Estados claros `loading / empty / error` (cero `alert()`).
-  - Capítulos 1–5 con Framer Motion y visualizaciones limpias (cuadrante *Valence* vs *Energy*, distribución de tonalidades/BPM, picos de archivo, contraste y evolución), usando síntesis determinista en Capítulo 5 cuando no haya clave BYOK.
+  - Capítulos 1–5 con Framer Motion centrados en narrativa editorial + 1 pieza visual protagonista por capítulo (picos de archivo, cuadrante *Valence* vs *Energy*, duelo de contraste y evolución), usando síntesis determinista editorial en Capítulo 5 cuando no haya clave BYOK.
 - **Gate del slice:**
   - `typecheck + lint + test + build` en verde.
   - Revisión manual en navegador a `360px` (móvil) y escritorio (`1280px+`) comprobando ausencia de desbordes, contraste correcto y flujo completo con la demo de 1 clic en `ES` y `EN`.
@@ -95,7 +95,7 @@ flowchart LR
 ### S-05 — Modo Explorador Interactivo y Tarjetas Compartibles PNG
 - **Valor entregable:** Segunda vista completa (**Modo Explorador**) para bucear en los datos con cápsulas IA y el **Capítulo 6** de exportación de tarjetas verticales en alta resolución para redes.
 - **Alcance:**
-  - Vista Explorador (`Src` tab/navegación superior): buscador, tabla ordenable, filtros combinados (dataset, artista, género, década, BPM, popularidad), distribuciones y *scatter plot* interactivo (*Valence* vs *Energy*) con tooltips limpios y cápsulas interpretativas (IA o base).
+  - Vista Explorador (`Src` tab/navegación superior): buscador, tabla ordenable, filtros combinados (dataset, artista, género, década, BPM, popularidad), distribuciones técnicas detalladas (12 tonalidades, BPM, popularidad, volumen dB) y *scatter plot* interactivo (*Valence* vs *Energy*) con tooltips limpios y cápsulas interpretativas (IA o base).
   - Capítulo 6 (*Tarjetas Compartibles*): 3–4 plantillas verticales `1080×1920` acordes a `DESIGN.md` (Resumen ADN, Contraste, Veredicto Off The Record) exportables a `.png` vía `html-to-image` esperando `document.fonts.ready`.
 - **Gate del slice:**
   - `typecheck + lint + test + build` en verde.

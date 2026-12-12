@@ -63,12 +63,12 @@ Todas estas reglas viven en `src/core/` y requieren cobertura TDD obligatoria en
   3. **Cruces entre datasets** (si existen opcionales): porcentaje del CSV Principal presente en `Liked Songs` y en `Saved Albums`, delta de año mediano de lanzamiento, delta de *Valence*, *Energy*, *BPM*, *Explicit* y giro de géneros.
 
 ### Los 6 Capítulos de la Historia V1 (*"Tu Edición Off The Record"*)
-Tono editorial intrínseco: lectura psicológica culta, directa y *sin filtros*, con ironía sutil sobre contradicciones reales de los datos.
-1. **El Archivo:** Volumen total deduplicado, álbumes guardados (si hay `Saved Albums`) y picos históricos de guardado por año/mes (si hay `Added At` válido).
-2. **Tu ADN Sonoro:** Cuadrante *Valence* vs *Energy*, BPM medio/mediana, proporción Mayor vs Menor, sonoridad media en dB y tonalidades dominantes.
-3. **El Contraste (*Underground* vs *Mainstream*):** Distribución de popularidad, tema más oculto y hit más masivo con sus artistas y cifras exactas.
-4. **La Evolución:** Si hay `Liked Songs` + Principal, contraste entre histórico y momento actual; si solo hay 1 CSV, evolución por décadas de lanzamiento dentro de esa lista.
-5. **El Veredicto Off The Record:** Lectura psicológica final de la IA sobre contradicciones y obsesiones (o síntesis técnica estructurada en **Modo Base**).
+Tono editorial intrínseco: lectura psicológica culta, directa y *sin filtros*, con ironía sutil sobre contradicciones reales de los datos. **Principio de disciplina visual:** cada capítulo prioriza la narrativa editorial + **1 pieza visual protagonista**, evitando sobrecarga de KPIs o telemetría de desarrollador; las distribuciones técnicas detalladas (12 tonalidades, histogramas de BPM/popularidad, volumen dB y rankings completos) viven en el **Modo Explorador**.
+1. **El Archivo:** Escala humana, concentración de artistas, álbumes guardados (si hay `Saved Albums`) y picos históricos de guardado (si hay `Added At` válido).
+2. **Tu ADN Sonoro:** Cuadrante interactivo *Valence* vs *Energy* como pieza central, acompañado de lectura emocional y notas de estudio solo cuando existan rasgos marcados (modo, presión sonora o pulso).
+3. **El Contraste (*Underground* vs *Mainstream*):** Narrativa editorial + cara a cara protagonista entre el tema más oculto y el hit más masivo, seguido de las listas de extremos con sus artistas y cifras exactas.
+4. **La Evolución:** Si hay `Liked Songs` + Principal, fidelidad frente a renovación, solo los giros reales (época, tono, géneros en ascenso/retirada) y comparativa visual sobria; si solo hay 1 CSV, arco por décadas.
+5. **El Veredicto Off The Record:** Lectura psicológica final de la IA sobre contradicciones y obsesiones (o síntesis editorial directa en **Modo Base**, sin repetir bloques previos).
 6. **Tarjetas Compartibles:** Generación de 3–4 láminas verticales `1080×1920` en PNG con identidad de marca y métricas verificadas.
 
 ---
@@ -91,5 +91,5 @@ Tono editorial intrínseco: lectura psicológica culta, directa y *sin filtros*,
 
 ## 6. Modo Explorador y Exportación PNG
 
-- **Modo Explorador:** Acceso desde navegación superior una vez cargados los datos. Incluye buscador instantáneo, tabla ordenable, filtros combinados (dataset de origen, artista, género, década, rango BPM, rango popularidad), histogramas de distribución y *scatter plot* interactivo (*Valence* vs *Energy*). Muestra las cápsulas interpretativas generadas por la IA (o resúmenes deterministas en Modo Base).
+- **Modo Explorador:** Acceso desde navegación superior una vez cargados los datos. Incluye buscador instantáneo, tabla ordenable, filtros combinados (dataset de origen, artista, género, década, rango BPM, rango popularidad), distribuciones técnicas detalladas (12 tonalidades y modo Mayor/Menor, histogramas de BPM y popularidad, volumen dB, rankings completos de artistas/géneros) y *scatter plot* interactivo (*Valence* vs *Energy*). Muestra las cápsulas interpretativas generadas por la IA (o resúmenes deterministas en Modo Base).
 - **Exportación PNG:** Renderizado de plantillas dedicadas `1080×1920` (Resumen ADN, Contraste Underground/Mainstream, Veredicto Editorial) fuera de pantalla o en previsualización escalada y exportación a `.png` vía `html-to-image` tras esperar `document.fonts.ready`.

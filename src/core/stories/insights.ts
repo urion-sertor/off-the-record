@@ -23,12 +23,18 @@ function detectPopularitySplit(spotlight: DatasetStatsProfile): StoryInsight | n
     chapterId: 'the_contrast',
     severity: spread >= 55 ? 'contradiction' : 'highlight',
     title: {
-      es: `Brecha de popularidad de ${spread} puntos`,
-      en: `${spread}-point popularity split`,
+      es:
+        spread >= 60
+          ? `Un abismo de ${spread} puntos entre el sótano y el estadio`
+          : `Rango cultural amplio (${spread} puntos)`,
+      en:
+        spread >= 60
+          ? `A ${spread}-point gap between basement cuts and stadium hits`
+          : `Wide cultural range (${spread} points)`,
     },
     detail: {
-      es: `Convives entre "${minTrack.trackName}" de ${minArtist} (${minTrack.value}/100) y "${maxTrack.trackName}" de ${maxArtist} (${maxTrack.value}/100).`,
-      en: `You jump between "${minTrack.trackName}" by ${minArtist} (${minTrack.value}/100) and "${maxTrack.trackName}" by ${maxArtist} (${maxTrack.value}/100).`,
+      es: `En la misma lista conviven "${minTrack.trackName}" de ${minArtist} (${minTrack.value}/100) y "${maxTrack.trackName}" de ${maxArtist} (${maxTrack.value}/100). No escuchas por estatus: escuchas por impulso.`,
+      en: `"${minTrack.trackName}" by ${minArtist} (${minTrack.value}/100) shares the same room as "${maxTrack.trackName}" by ${maxArtist} (${maxTrack.value}/100). You do not listen for clout—you follow the hook.`,
     },
     evidence: {
       minPopularity: minTrack.value,
@@ -57,12 +63,12 @@ function detectQuadrantParadox(spotlight: DatasetStatsProfile): StoryInsight | n
         chapterId: 'sonic_dna',
         severity: 'contradiction',
         title: {
-          es: 'Alta energía con pulso sombrío',
-          en: 'High energy, dark undertone',
+          es: 'Ritmo de pista, corazón en sombra',
+          en: 'Club momentum, shadowed undertone',
         },
         detail: {
-          es: `Un ${tensionPct}% de tu repertorio cae en Tensión (energía media ${energyPct}%, valencia ${valencePct}%): ritmo de pista con trasfondo emocional contenido.`,
-          en: `${tensionPct}% of your rotation sits in Tension (avg energy ${energyPct}%, valence ${valencePct}%): club momentum with an introspective edge.`,
+          es: `Un ${tensionPct} % de tu rotación cae en Tensión: buscas la descarga física de la energía alta (${energyPct} %), pero esquivas la alegría fácil (${valencePct} % de luminosidad).`,
+          en: `${tensionPct}% of your rotation lands in Tension: you chase the physical rush of high energy (${energyPct}%), while keeping bright escapism at arm's length (${valencePct}% valence).`,
         },
         evidence: {
           tensionSharePct: tensionPct,
@@ -85,8 +91,8 @@ function detectQuadrantParadox(spotlight: DatasetStatsProfile): StoryInsight | n
           en: 'Euphoria written in minor keys',
         },
         detail: {
-          es: `Aunque la valencia media es luminosa (${valencePct}%), el ${minorPct}% de tus temas están en tonalidad menor.`,
-          en: `Despite a bright mean valence (${valencePct}%), ${minorPct}% of your tracks are rooted in minor keys.`,
+          es: `Tus canciones suenan luminosas en superficie (${valencePct} % de valencia), pero el ${minorPct} % está construido en tonalidades menores: baile con resaca emocional.`,
+          en: `Your songs feel bright on the surface (${valencePct}% valence), yet ${minorPct}% are built in minor keys: dancing with an emotional edge.`,
         },
         evidence: {
           minorSharePct: minorPct,
@@ -103,19 +109,35 @@ function detectQuadrantParadox(spotlight: DatasetStatsProfile): StoryInsight | n
   const label = QUADRANT_LABELS[dominant];
   const tempoMean = spotlight.features.tempo?.mean;
 
+  const moodSentence: Record<typeof dominant, LocalizedText> = {
+    euphoria: {
+      es: `El ${domSharePct} % de tu rotación vive en Euforia: prefieres música que empuja hacia arriba, directa y luminosa.`,
+      en: `${domSharePct}% of your rotation lives in Euphoria: you gravitate toward music that lifts the room immediately.`,
+    },
+    tension: {
+      es: `El ${domSharePct} % de tu música se concentra en Tensión: intensidad alta y filo oscuro por encima de la calma.`,
+      en: `${domSharePct}% of your music clusters in Tension: high intensity and a darker edge over easy comfort.`,
+    },
+    calm: {
+      es: `El ${domSharePct} % de tus canciones habitan en Calma (${formatPct(melancholy)} % en Melancolía): buscas calidez sin estridencias.`,
+      en: `${domSharePct}% of your songs settle into Calm (${formatPct(melancholy)}% in Melancholy): warmth without noise.`,
+    },
+    melancholy: {
+      es: `El ${domSharePct} % de tu repertorio gravita hacia Melancolía (${formatPct(euphoria)} % en Euforia, ${formatPct(calm)} % en Calma): escuchas hacia dentro.`,
+      en: `${domSharePct}% of your catalog leans into Melancholy (${formatPct(euphoria)}% Euphoria, ${formatPct(calm)}% Calm): inward listening first.`,
+    },
+  };
+
   return {
     id: `sonic-signature-${dominant}`,
     kind: 'sonic_signature',
     chapterId: 'sonic_dna',
     severity: 'highlight',
     title: {
-      es: `Centro de gravedad: ${label.es}`,
-      en: `Center of gravity: ${label.en}`,
+      es: `Tu centro emocional está en ${label.es}`,
+      en: `Your emotional center sits in ${label.en}`,
     },
-    detail: {
-      es: `El cuadrante ${label.es} concentra el ${domSharePct}% de tus pistas analizadas${tempoMean ? ` a ${Math.round(tempoMean)} BPM de media` : ''} (calma ${formatPct(calm)}%, euforia ${formatPct(euphoria)}%, melancolía ${formatPct(melancholy)}%).`,
-      en: `${label.en} anchors ${domSharePct}% of your analyzed tracks${tempoMean ? ` at ${Math.round(tempoMean)} BPM average` : ''} (calm ${formatPct(calm)}%, euphoria ${formatPct(euphoria)}%, melancholy ${formatPct(melancholy)}%).`,
-    },
+    detail: moodSentence[dominant],
     evidence: {
       dominantQuadrant: dominant,
       dominantSharePct: domSharePct,
@@ -126,23 +148,27 @@ function detectQuadrantParadox(spotlight: DatasetStatsProfile): StoryInsight | n
 
 function detectEvolutionShift(analysis: LibraryAnalysis): StoryInsight | null {
   const { crossings, primary } = analysis;
-  if (crossings.evolutionMode === 'cross_dataset' && crossings.primaryVsLikedDeltas && crossings.primaryInLikedSongs) {
+  if (
+    crossings.evolutionMode === 'cross_dataset' &&
+    crossings.primaryVsLikedDeltas &&
+    crossings.primaryInLikedSongs
+  ) {
     const overlapPct = formatPct(crossings.primaryInLikedSongs.overlapRatioOfPrimary);
     const yearDelta = crossings.primaryVsLikedDeltas.releaseYearMedianDelta;
     const valenceDelta = crossings.primaryVsLikedDeltas.valenceMeanDelta;
 
-    const directionEs =
-      yearDelta !== null && yearDelta > 0
-        ? `${roundTo(yearDelta, 1)} años más reciente`
-        : yearDelta !== null && yearDelta < 0
-          ? `${roundTo(Math.abs(yearDelta), 1)} años más nostálgico`
-          : 'en la misma época';
-    const directionEn =
-      yearDelta !== null && yearDelta > 0
-        ? `${roundTo(yearDelta, 1)} years newer`
-        : yearDelta !== null && yearDelta < 0
-          ? `${roundTo(Math.abs(yearDelta), 1)} years older`
-          : 'in the same era';
+    const eraPhraseEs =
+      yearDelta !== null && yearDelta >= 1.5
+        ? `suenas ${roundTo(yearDelta, 1)} años más pegado al presente`
+        : yearDelta !== null && yearDelta <= -1.5
+          ? `miras ${roundTo(Math.abs(yearDelta), 1)} años más atrás que tu archivo`
+          : 'te mueves en la misma época de siempre';
+    const eraPhraseEn =
+      yearDelta !== null && yearDelta >= 1.5
+        ? `you lean ${roundTo(yearDelta, 1)} years closer to the present`
+        : yearDelta !== null && yearDelta <= -1.5
+          ? `you reach ${roundTo(Math.abs(yearDelta), 1)} years further back than your archive`
+          : 'you stay anchored in the same era';
 
     return {
       id: 'evolution-cross-dataset',
@@ -152,16 +178,22 @@ function detectEvolutionShift(analysis: LibraryAnalysis): StoryInsight | null {
       title: {
         es:
           overlapPct < 35
-            ? `Solo un ${overlapPct}% de tu Top vive en tus Liked Songs`
-            : `Núcleo fiel: ${overlapPct}% de tu Top ya estaba en Liked Songs`,
+            ? `Estás mudando de piel: solo un ${overlapPct} % viene de tus Me gusta`
+            : `Fidelidad a tu refugio: el ${overlapPct} % ya estaba en tus Me gusta`,
         en:
           overlapPct < 35
-            ? `Only ${overlapPct}% of your Top lives in Liked Songs`
-            : `Loyal core: ${overlapPct}% of your Top is already in Liked Songs`,
+            ? `Changing skin: only ${overlapPct}% came from your Liked Songs`
+            : `Loyal to your core: ${overlapPct}% already lived in Liked Songs`,
       },
       detail: {
-        es: `Tu selección actual es ${directionEs} que tu histórico de Liked Songs${valenceDelta !== null ? ` (delta de valencia ${valenceDelta >= 0 ? '+' : ''}${roundTo(valenceDelta, 2)})` : ''}.`,
-        en: `Your current spotlight is ${directionEn} than your Liked Songs history${valenceDelta !== null ? ` (valence delta ${valenceDelta >= 0 ? '+' : ''}${roundTo(valenceDelta, 2)})` : ''}.`,
+        es:
+          overlapPct < 35
+            ? `Tu rotación actual rompe con tu archivo histórico y ${eraPhraseEs}.`
+            : `Sigues volviendo a tu núcleo de siempre, aunque hoy ${eraPhraseEs}.`,
+        en:
+          overlapPct < 35
+            ? `Your current rotation breaks away from your archive, and ${eraPhraseEn}.`
+            : `You keep returning to familiar ground, while ${eraPhraseEn}.`,
       },
       evidence: {
         overlapPct,
@@ -182,12 +214,12 @@ function detectEvolutionShift(analysis: LibraryAnalysis): StoryInsight | null {
         chapterId: 'the_evolution',
         severity: 'highlight',
         title: {
-          es: `Arco temporal de ${first.label} a ${last.label}`,
-          en: `Timeline spanning ${first.label} to ${last.label}`,
+          es: `Un puente de ${target.decades.length} décadas: de los ${first.label} a los ${last.label}`,
+          en: `A ${target.decades.length}-decade bridge from the ${first.label} to the ${last.label}`,
         },
         detail: {
-          es: `Sin archivo histórico separado, tu lista recorre ${target.decades.length} décadas distintas entre ${first.label} (${first.count} temas) y ${last.label} (${last.count} temas).`,
-          en: `Analyzed as a single playlist, your rotation spans ${target.decades.length} decades from ${first.label} (${first.count} tracks) to ${last.label} (${last.count} tracks).`,
+          es: `Tu lista no vive encerrada en un solo año: viaja desde ${first.label} hasta ${last.label} sin pedir permiso entre épocas.`,
+          en: `Your playlist refuses to stay locked in one year, moving freely from the ${first.label} straight into the ${last.label}.`,
         },
         evidence: {
           decadesCount: target.decades.length,
@@ -211,16 +243,16 @@ function detectArchiveHabit(analysis: LibraryAnalysis): StoryInsight | null {
       chapterId: 'the_archive',
       severity: 'notice',
       title: {
-        es: `${global.savedAlbumsSummary.totalAlbums} discos completos guardados`,
-        en: `${global.savedAlbumsSummary.totalAlbums} full albums archived`,
+        es: `${global.savedAlbumsSummary.totalAlbums} discos enteros en la era del single`,
+        en: `${global.savedAlbumsSummary.totalAlbums} full albums in the age of singles`,
       },
       detail: {
         es: topArtist
-          ? `Mantienes escucha de álbum completo (${global.savedAlbumsSummary.totalAlbumTracks} cortes); lidera ${topArtist.artist} con ${topArtist.albumCount} disco(s).`
-          : `Mantienes ${global.savedAlbumsSummary.totalAlbumTracks} pistas organizadas en álbumes completos.`,
+          ? `Sigues creyendo en el formato álbum, con ${topArtist.artist} liderando tu estantería (${topArtist.albumCount} ${topArtist.albumCount === 1 ? 'disco' : 'discos'}).`
+          : `Conservas el hábito de escuchar obras completas de principio a fin.`,
         en: topArtist
-          ? `You still archive full-album listening (${global.savedAlbumsSummary.totalAlbumTracks} cuts), led by ${topArtist.artist} (${topArtist.albumCount} album(s)).`
-          : `You maintain ${global.savedAlbumsSummary.totalAlbumTracks} tracks organized as complete albums.`,
+          ? `You still believe in full records, with ${topArtist.artist} anchoring your shelf (${topArtist.albumCount} ${topArtist.albumCount === 1 ? 'album' : 'albums'}).`
+          : `You still keep the habit of listening to records from front to back.`,
       },
       evidence: {
         savedAlbumsCount: global.savedAlbumsSummary.totalAlbums,
@@ -236,12 +268,12 @@ function detectArchiveHabit(analysis: LibraryAnalysis): StoryInsight | null {
       chapterId: 'the_archive',
       severity: 'notice',
       title: {
-        es: `Pico de guardado en ${global.timeline.peakMonth.yearMonth}`,
-        en: `Saving peak in ${global.timeline.peakMonth.yearMonth}`,
+        es: `Tu mayor fiebre musical fue en ${global.timeline.peakMonth.yearMonth}`,
+        en: `Your biggest saving streak hit in ${global.timeline.peakMonth.yearMonth}`,
       },
       detail: {
-        es: `Tu mayor oleada de acumulación registró ${global.timeline.peakMonth.count} pistas guardadas en un solo mes.`,
-        en: `Your sharpest accumulation spike logged ${global.timeline.peakMonth.count} saved tracks in a single month.`,
+        es: `En un solo mes guardaste ${global.timeline.peakMonth.count} canciones: el pico más intenso de toda tu colección.`,
+        en: `You saved ${global.timeline.peakMonth.count} tracks in a single month—the sharpest surge across your entire collection.`,
       },
       evidence: {
         peakMonth: global.timeline.peakMonth.yearMonth,
@@ -264,12 +296,18 @@ function detectArtistConcentration(spotlight: DatasetStatsProfile): StoryInsight
     chapterId: 'the_archive',
     severity: pct >= 12 ? 'highlight' : 'notice',
     title: {
-      es: `${topArtist.name} firma el ${pct}% de tu foco actual`,
-      en: `${topArtist.name} signs ${pct}% of your current spotlight`,
+      es:
+        pct >= 12
+          ? `Obsesión declarada: ${topArtist.name} firma el ${pct} % de tu foco`
+          : `${topArtist.name} marca el pulso de tu rotación`,
+      en:
+        pct >= 12
+          ? `Declared obsession: ${topArtist.name} owns ${pct}% of your rotation`
+          : `${topArtist.name} sets the anchor of your rotation`,
     },
     detail: {
-      es: `Aparece en ${topArtist.trackCount} de ${spotlight.totalTracks} pistas frente a ${spotlight.uniqueArtistCount} artistas distintos.`,
-      en: `Appears on ${topArtist.trackCount} of ${spotlight.totalTracks} tracks across ${spotlight.uniqueArtistCount} unique artists.`,
+      es: `Entre ${spotlight.uniqueArtistCount} artistas distintos, ${topArtist.name} se repite en ${topArtist.trackCount} canciones de tu selección principal.`,
+      en: `Out of ${spotlight.uniqueArtistCount} different artists, ${topArtist.name} shows up across ${topArtist.trackCount} tracks in your spotlight.`,
     },
     evidence: {
       topArtist: topArtist.name,
@@ -303,6 +341,60 @@ function deriveArchetypeTag(spotlight: DatasetStatsProfile): LocalizedText {
   return { es: 'Oyente híbrido', en: 'Hybrid listener' };
 }
 
+function buildEditorialHeadline(
+  spotlight: DatasetStatsProfile,
+  archetypeTag: LocalizedText,
+  analysis: LibraryAnalysis,
+): LocalizedText {
+  const dominant = spotlight.quadrants.dominantQuadrant;
+  const spread =
+    spotlight.features.popularity !== null
+      ? spotlight.features.popularity.max - spotlight.features.popularity.min
+      : 0;
+  const overlap = analysis.crossings.primaryInLikedSongs?.overlapRatioOfPrimary ?? null;
+
+  if (dominant === 'tension' && spread >= 55) {
+    return {
+      es: 'Energía nocturna sin lealtad a las listas de éxitos.',
+      en: 'Late-night voltage with zero loyalty to the charts.',
+    };
+  }
+  if (dominant === 'euphoria' && overlap !== null && overlap < 0.35) {
+    return {
+      es: 'Euforia en movimiento: te aburres rápido de tu propio pasado.',
+      en: 'Restless euphoria: you outgrow your own past fast.',
+    };
+  }
+  if (dominant === 'melancholy') {
+    return {
+      es: 'Escuchas hacia dentro, incluso cuando el resto sube el volumen.',
+      en: 'You listen inward, even when everyone else turns it up.',
+    };
+  }
+  if (dominant === 'calm') {
+    return {
+      es: 'Prefieres la atmósfera sostenida al golpe de efecto.',
+      en: 'You choose sustained atmosphere over cheap adrenaline.',
+    };
+  }
+  if (dominant === 'euphoria') {
+    return {
+      es: 'Música pensada para encender la sala antes de pedir permiso.',
+      en: 'Music built to light up the room without asking twice.',
+    };
+  }
+  if (dominant === 'tension') {
+    return {
+      es: 'Intensidad frontal con trasfondo oscuro: bailas con el ceño fruncido.',
+      en: 'Front-row intensity with a dark streak: dancing through the tension.',
+    };
+  }
+  return {
+    es: `${archetypeTag.es}: un gusto difícil de encerrar en una sola etiqueta.`,
+    en: `${archetypeTag.en}: a taste that refuses to stay inside one lane.`,
+  };
+}
+
 export function buildDeterministicInsights(
   analysis: LibraryAnalysis,
   spotlight: DatasetStatsProfile,
@@ -316,26 +408,42 @@ export function buildDeterministicInsights(
   ].filter((item): item is StoryInsight => item !== null);
 
   const archetypeTag = deriveArchetypeTag(spotlight);
-  const tempoMean = spotlight.features.tempo?.mean;
-  const loudnessMean = spotlight.features.loudness?.mean;
-  const minorPct = formatPct(spotlight.tonality.mode.minorRatio);
+  const headline = buildEditorialHeadline(spotlight, archetypeTag, analysis);
+  const dominant = spotlight.quadrants.dominantQuadrant;
   const topArtist = spotlight.topArtists[0];
-
-  const headline: LocalizedText = {
-    es: `${archetypeTag.es}: ${analysis.global.totalTracks} pistas únicas bajo lectura técnica`,
-    en: `${archetypeTag.en}: ${analysis.global.totalTracks} unique tracks under technical review`,
-  };
+  const minorPct = formatPct(spotlight.tonality.mode.minorRatio);
+  const domLabel = dominant ? QUADRANT_LABELS[dominant] : null;
 
   const summary: LocalizedText = {
-    es: `Tu núcleo sonoro se mueve en ${tempoMean ? `${Math.round(tempoMean)} BPM` : 'tempo variable'}${loudnessMean !== undefined ? ` a ${roundTo(loudnessMean, 1)} dB` : ''}, con un ${minorPct}% en modo menor${topArtist ? ` y ${topArtist.name} como eje principal` : ''}.`,
-    en: `Your sonic core runs at ${tempoMean ? `${Math.round(tempoMean)} BPM` : 'varied tempo'}${loudnessMean !== undefined ? ` and ${roundTo(loudnessMean, 1)} dB` : ''}, leaning ${minorPct}% minor${topArtist ? ` with ${topArtist.name} leading the rotation` : ''}.`,
+    es: [
+      domLabel
+        ? `Tu brújula emocional apunta sobre todo hacia ${domLabel.es}`
+        : `Tu oído cruza registros muy distintos`,
+      minorPct >= 56
+        ? `, con una inclinación clara por el modo menor (${minorPct} %)`
+        : minorPct <= 42 && spotlight.tonality.mode.knownCount > 0
+          ? `, con predominio del modo mayor (${100 - minorPct} %)`
+          : '',
+      topArtist ? ` y con ${topArtist.name} como eje imposible de ignorar.` : '.',
+    ].join(''),
+    en: [
+      domLabel
+        ? `Your emotional compass points straight toward ${domLabel.en}`
+        : `Your ear moves across very different moods`,
+      minorPct >= 56
+        ? `, leaning noticeably into minor keys (${minorPct}%)`
+        : minorPct <= 42 && spotlight.tonality.mode.knownCount > 0
+          ? `, favoring bright major keys (${100 - minorPct}%)`
+          : '',
+      topArtist ? `, with ${topArtist.name} impossible to miss at the center.` : '.',
+    ].join(''),
   };
 
   const observations: LocalizedText[] = candidates.slice(0, 4).map((insight) => insight.detail);
   if (observations.length === 0) {
     observations.push({
-      es: `Biblioteca cargada con ${analysis.global.totalTracks} pistas deduplicadas listas para explorar.`,
-      en: `Library loaded with ${analysis.global.totalTracks} deduplicated tracks ready for exploration.`,
+      es: `Tu colección reúne ${analysis.global.totalTracks} canciones con personalidad propia listas para ser exploradas.`,
+      en: `Your collection gathers ${analysis.global.totalTracks} tracks with a signature all their own.`,
     });
   }
 
