@@ -1,0 +1,11 @@
+title = "Off The Record Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore anonymized demo CSVs and unit test fixtures with Spotify URIs"
+paths = [
+  '''^public/demo/.*\.csv$''',
+  '''^tests/fixtures/.*\.csv$''',
+]

@@ -1,0 +1,115 @@
+# SLICES.md — Plan de Entrega Vertical (V1)
+
+> **Regla operativa (`ROADMAP_PROYECTOS.md`):** `1 slice = 1 sesión limpia`. Ningún slice visual se construye saltándose el contrato de `src/core/`, y el TDD (`Vitest`) es obligatorio en lógica pura pero **no** en CSS, layout, Framer Motion ni exportación PNG.
+
+---
+
+## 1. Progreso
+
+| Slice | Título | Estado | Foco Principal |
+| :--- | :--- | :--- | :--- |
+| **S-01** | Esqueleto, Parser Exportify y Demo Anonimizada | `Completado` | *Walking skeleton*, CI y parser TDD con casos sucios reales |
+| **S-02** | Motor Estadístico, Cruces y `StoryDefinition` | `Pendiente` | Métricas exactas, deltas y contrato extensible de historias |
+| **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Pendiente` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
+| **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Pendiente` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
+| **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Pendiente` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
+| **S-06** | Pulido `impeccable`, CSP y Despliegue Cloudflare | `Pendiente` | Auditoría `360px`, headers CSP, Lighthouse y `README.md` |
+
+---
+
+## 2. Mapa de Dependencias
+
+```mermaid
+flowchart LR
+    S01["S-01: Esqueleto y Parser TDD"]
+    S02["S-02: Motor Estadístico y Stories"]
+    S03["S-03: Ingesta y Scrollytelling Base"]
+    S04["S-04: BYOK y Veredicto IA"]
+    S05["S-05: Explorador y Tarjetas PNG"]
+    S06["S-06: Pulido, CSP y Deploy"]
+
+    S01 --> S02
+    S02 --> S03
+    S03 --> S04
+    S03 --> S05
+    S04 --> S05
+    S05 --> S06
+```
+
+---
+
+## 3. Definición de Slices
+
+### S-01 — Esqueleto, Parser Exportify Blindado y Demo Anonimizada
+- **Valor entregable:** Proyecto inicializado (`git init`, Vite + React + TypeScript strict, Tailwind CSS, ESLint, Vitest, GitHub Actions CI y config `gitleaks`), con parser Exportify en `src/core/parser/` probado contra casos reales y pack de demo anonimizado en `public/demo/`.
+- **Alcance:**
+  - Setup base + scripts `dev`, `typecheck`, `lint`, `test`, `build` + workflow `.github/workflows/ci.yml`.
+  - Script único de saneamiento local para generar `public/demo/` (~150–300 KB sin `Added By`) y `tests/fixtures/` reducidos desde `csv-examples/`.
+  - Parser PapaParse puro en `src/core/parser/` aplicando todas las reglas `WHEN/THEN` de `SPEC.md` (BOM UTF-8, columnas obligatorias, `;` en artistas con coma, géneros vacíos, features vacías, `Added At = 1970-01-01`, `Release Date` parcial `YYYY`, deduplicación y agrupación de `Saved Albums`).
+  - Pantalla mínima de verificación (*walking skeleton*) que permite cargar la demo por `fetch` y muestra el conteo parseado.
+- **Gate del slice:**
+  - TDD `Vitest` en verde cubriendo todos los casos borde del parser con fixtures reales anonimizados.
+  - `npm run typecheck && npm run lint && npm test && npm run build` en verde.
+
+---
+
+### S-02 — Motor Estadístico, Cruces y `StoryDefinition`
+- **Valor entregable:** Capa `src/core/stats/` y `src/core/stories/` capaz de transformar cualquier combinación válida de CSVs (1 obligatorio + opcionales) en perfiles métricos exactos, cruces inter-archivo y el `SummaryPayload` tipado para la historia V1.
+- **Alcance:**
+  - Perfiles independientes por dataset + perfil Global deduplicado por `Track URI`.
+  - Cálculos deterministas: medias/medianas de audio features (con `analyzedTracks / totalTracks`), tonalidades (`Key` + `Mode`), volumen en dB, picos temporales excluyendo fechas `1970`, top artistas/géneros con `untaggedGenresRatio`, extremos de popularidad/BPM.
+  - Cruces `Principal vs Liked Songs / Saved Albums` y modo de respaldo por décadas si solo existe 1 CSV.
+  - Abstracción `StoryDefinition` (donde cada historia define su tono y fuentes por capítulo) + implementación de la historia insignia V1 (`off-the-record-edition`) + constructor del `SummaryPayload` agregado.
+- **Gate del slice:**
+  - TDD `Vitest` en verde validando medias, medianas, agrupación de álbumes con *featurings*, cobertura de nulos y deltas de cruce.
+  - Cero importaciones de React, DOM o `fetch` dentro de `src/core/`.
+
+---
+
+### S-03 — Landing, Ingesta Multi-CSV y Scrollytelling Modo Base (`ES` / `EN`)
+- **Valor entregable:** Experiencia web completa sin API Key (**Modo Base**) fiel a `DESIGN.md`: portada editorial, guía de Exportify en 3 pasos, carga multi-CSV, demo en 1 clic, selector `ES / EN` y los capítulos 1–5 interactivos en *Scrollytelling*.
+- **Alcance:**
+  - Sistema de tokens tipográficos/color y diccionarios `es` / `en`.
+  - Portada con guía visual Exportify, dropzone principal obligatorio + dropzones opcionales (`Liked Songs`, `Saved Albums`, playlists extra con selector de rol) + botón **"Probar con biblioteca de ejemplo"**.
+  - Estados claros `loading / empty / error` (cero `alert()`).
+  - Capítulos 1–5 con Framer Motion y visualizaciones limpias (cuadrante *Valence* vs *Energy*, distribución de tonalidades/BPM, picos de archivo, contraste y evolución), usando síntesis determinista en Capítulo 5 cuando no haya clave BYOK.
+- **Gate del slice:**
+  - `typecheck + lint + test + build` en verde.
+  - Revisión manual en navegador a `360px` (móvil) y escritorio (`1280px+`) comprobando ausencia de desbordes, contraste correcto y flujo completo con la demo de 1 clic en `ES` y `EN`.
+
+---
+
+### S-04 — Capa BYOK, Contrato de Privacidad y Veredicto IA
+- **Valor entregable:** Desbloqueo del **Modo Off The Record** con clave propia del usuario desde el navegador, en una única llamada JSON validada, con garantía estricta de privacidad y *fallback* seguro a Modo Base.
+- **Alcance:**
+  - Adaptadores en `src/services/ai/`: Google Gemini, OpenAI, Anthropic (`anthropic-dangerous-direct-browser-access: true`) y endpoint compatible OpenAI (Ollama local / OpenRouter).
+  - Gestor de clave (`sessionStorage` por defecto, checkbox opt-in a `localStorage` y botón de borrado inmediato).
+  - Constructor de prompt bilingüe (`es`/`en`) usando el tono propio definido en `StoryDefinition` + esquema `zod` para la respuesta única (textos de capítulos 1–5, veredicto final y cápsulas del Explorador) + botón de regenerar.
+  - Activación/cambio de clave sin perder los CSVs ya cargados en memoria y renderizado seguro como texto plano (cero `dangerouslySetInnerHTML`).
+- **Gate del slice:**
+  - TDD `Vitest` obligatorio de **contrato y privacidad**: verificar que el `SummaryPayload` jamás contiene `Track URI`, `ISRC`, `Added By` ni filas crudas; tests de validación `zod` y manejo de respuestas malformadas/errores HTTP con *fetch* mockeado.
+  - Prueba real manual en navegador con una clave válida (y simulación de clave errónea verificando vuelta limpia a Modo Base).
+
+---
+
+### S-05 — Modo Explorador Interactivo y Tarjetas Compartibles PNG
+- **Valor entregable:** Segunda vista completa (**Modo Explorador**) para bucear en los datos con cápsulas IA y el **Capítulo 6** de exportación de tarjetas verticales en alta resolución para redes.
+- **Alcance:**
+  - Vista Explorador (`Src` tab/navegación superior): buscador, tabla ordenable, filtros combinados (dataset, artista, género, década, BPM, popularidad), distribuciones y *scatter plot* interactivo (*Valence* vs *Energy*) con tooltips limpios y cápsulas interpretativas (IA o base).
+  - Capítulo 6 (*Tarjetas Compartibles*): 3–4 plantillas verticales `1080×1920` acordes a `DESIGN.md` (Resumen ADN, Contraste, Veredicto Off The Record) exportables a `.png` vía `html-to-image` esperando `document.fonts.ready`.
+- **Gate del slice:**
+  - `typecheck + lint + test + build` en verde.
+  - Verificación manual descargando los PNG generados (comprobando tipografías cargadas, sin cortes de texto y legibilidad con nombres largos) y comprobación del Explorador en `360px` y escritorio.
+
+---
+
+### S-06 — Pulido Visual (`impeccable`), Seguridad CSP y Despliegue Cloudflare Pages
+- **Valor entregable:** Aplicación lista para producción pública en **Cloudflare Pages** con auditoría de accesibilidad, rendimiento y documentación de portfolio.
+- **Alcance:**
+  - Revisión anti-*AI-slop* (contraste WCAG, jerarquía tipográfica, espaciado y simplificación visual en todas las vistas a `360px` y escritorio).
+  - Archivo `public/_headers` para Cloudflare Pages con **CSP** (`connect-src` restringido a origen, APIs BYOK soportadas y `localhost`), `X-Content-Type-Options: nosniff` y `Referrer-Policy`.
+  - Meta tags OpenGraph / SEO + revisión de presupuesto de bundle y Lighthouse (comprobando carga diferida de `public/demo/`).
+  - `README.md` pensado para reclutadores (captura/GIF, enlace a Live Demo, diagrama de arquitectura BYOK y decisiones técnicas).
+- **Gate del slice:**
+  - CI completo en verde + `gitleaks` sin hallazgos.
+  - Deploy verificado en Cloudflare Pages probando demo en 1 clic, idioma `ES`/`EN`, exportación PNG y errores controlados en navegador móvil y escritorio.
