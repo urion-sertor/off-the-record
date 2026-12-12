@@ -9,7 +9,7 @@
 | Slice | Título | Estado | Foco Principal |
 | :--- | :--- | :--- | :--- |
 | **S-01** | Esqueleto, Parser Exportify y Demo Anonimizada | `Completado` | *Walking skeleton*, CI y parser TDD con casos sucios reales |
-| **S-02** | Motor Estadístico, Cruces y `StoryDefinition` | `Pendiente` | Métricas exactas, deltas y contrato extensible de historias |
+| **S-02** | Motor Estadístico, Cruces y `StoryDefinition` | `Completado` | Métricas exactas, deltas y contrato extensible de historias |
 | **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Pendiente` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
 | **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Pendiente` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
 | **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Pendiente` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
