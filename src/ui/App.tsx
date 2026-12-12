@@ -1,22 +1,42 @@
 import { useState, type ChangeEvent } from 'react';
-import { AlertTriangle, CheckCircle2, Disc3, FileSpreadsheet, Loader2, Upload } from 'lucide-react';
-import type { DatasetRole, ParseError, ParsedDataset } from '../core/parser';
-import { loadDemoDatasets, loadLocalCsvFile } from '../services/csvLoader';
+import {
+  AlertTriangle,
+  Disc3,
+  FileSpreadsheet,
+  Loader2,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  reassignDatasetRole,
+  type DatasetRole,
+  type ParseError,
+  type ParsedDataset,
+} from '../core/parser';
+import { loadDemoDatasets, loadLocalCsvFiles } from '../services/csvLoader';
 
 type Locale = 'es' | 'en';
+type UploadRoleMode = 'auto' | DatasetRole;
+
+const SINGLETON_ROLES = new Set<DatasetRole>(['primary', 'liked_songs', 'saved_albums']);
 
 const COPY = {
   es: {
     eyebrow: 'S-01 · ESQUELETO DE VERIFICACIÓN DEL PARSER',
     title: 'Off The Record',
     subtitle:
-      'Verificación de ingesta Exportify 100 % en cliente. Carga la biblioteca demo anonimizada o prueba un CSV local para auditar deduplicación, features ausentes y fechas centinela.',
+      'Verificación de ingesta Exportify 100 % en cliente. Carga la biblioteca demo anonimizada o sube tus CSVs locales para auditar deduplicación, features ausentes y fechas centinela.',
     loadDemo: 'Cargar biblioteca demo',
-    loadingDemo: 'Leyendo archivos demo...',
-    localTitle: 'Probar CSV local',
-    roleLabel: 'Rol del archivo',
-    chooseFile: 'Seleccionar archivo .csv',
-    emptyState: 'Aún no hay datasets en memoria. Pulsa "Cargar biblioteca demo" o selecciona un CSV de Exportify.',
+    loadingDemo: 'Leyendo archivos...',
+    clearAll: 'Limpiar todo',
+    roleLabel: 'Rol al subir',
+    autoRole: 'Detección automática (por archivo)',
+    chooseFiles: 'Seleccionar CSV(s)',
+    datasetRoleAria: 'Cambiar rol del archivo',
+    removeDatasetAria: 'Eliminar archivo',
+    emptyState:
+      'Aún no hay datasets en memoria. Pulsa "Cargar biblioteca demo" o selecciona uno o varios CSV de Exportify.',
     tracksLabel: 'Pistas únicas',
     analyzedLabel: 'Features completas',
     untaggedLabel: 'Sin género',
@@ -37,13 +57,17 @@ const COPY = {
     eyebrow: 'S-01 · PARSER VERIFICATION SKELETON',
     title: 'Off The Record',
     subtitle:
-      'Client-side Exportify ingestion check. Fetch the anonymized demo pack or test a local CSV to inspect deduplication, missing audio features, and sentinel timestamps.',
+      'Client-side Exportify ingestion check. Fetch the anonymized demo pack or upload local CSVs to inspect deduplication, missing audio features, and sentinel timestamps.',
     loadDemo: 'Load sample library',
-    loadingDemo: 'Reading demo files...',
-    localTitle: 'Test local CSV',
-    roleLabel: 'Dataset role',
-    chooseFile: 'Select .csv file',
-    emptyState: 'No datasets loaded yet. Click "Load sample library" or pick an Exportify CSV file.',
+    loadingDemo: 'Reading files...',
+    clearAll: 'Clear all',
+    roleLabel: 'Upload role',
+    autoRole: 'Auto-detect (by filename)',
+    chooseFiles: 'Select CSV(s)',
+    datasetRoleAria: 'Change dataset role',
+    removeDatasetAria: 'Remove dataset',
+    emptyState:
+      'No datasets loaded yet. Click "Load sample library" or pick one or more Exportify CSV files.',
     tracksLabel: 'Unique tracks',
     analyzedLabel: 'Complete features',
     untaggedLabel: 'Untagged genres',
@@ -62,12 +86,24 @@ const COPY = {
   },
 } as const;
 
+function upsertDatasets(existing: ParsedDataset[], incoming: ParsedDataset[]): ParsedDataset[] {
+  let next = [...existing];
+  for (const item of incoming) {
+    next = next.filter((current) => current.id !== item.id);
+    if (SINGLETON_ROLES.has(item.role)) {
+      next = next.filter((current) => current.role !== item.role);
+    }
+    next.push(item);
+  }
+  return next;
+}
+
 export function App() {
   const [locale, setLocale] = useState<Locale>('es');
   const [datasets, setDatasets] = useState<ParsedDataset[]>([]);
   const [errors, setErrors] = useState<ParseError[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<DatasetRole>('primary');
+  const [uploadRoleMode, setUploadRoleMode] = useState<UploadRoleMode>('auto');
 
   const t = COPY[locale];
 
@@ -104,26 +140,63 @@ export function App() {
     }
   }
 
-  async function handleLocalFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function handleLocalFilesChange(event: ChangeEvent<HTMLInputElement>) {
+    const fileList = event.target.files ? Array.from(event.target.files) : [];
     event.target.value = '';
-    if (!file) return;
+    if (fileList.length === 0) return;
 
     setIsLoading(true);
     try {
-      const result = await loadLocalCsvFile(file, selectedRole);
-      if (result.ok) {
-        setErrors([]);
-        setDatasets((prev) => {
-          const withoutSameRole = prev.filter((item) => item.id !== result.dataset.id);
-          return [...withoutSameRole, result.dataset];
-        });
-      } else {
-        setErrors([result.error]);
+      const results = await loadLocalCsvFiles(
+        fileList,
+        uploadRoleMode,
+        datasets.map((item) => item.role),
+      );
+
+      const loaded: ParsedDataset[] = [];
+      const failed: ParseError[] = [];
+      for (const result of results) {
+        if (result.ok) {
+          loaded.push(result.dataset);
+        } else {
+          failed.push(result.error);
+        }
       }
+
+      if (loaded.length > 0) {
+        setDatasets((prev) => upsertDatasets(prev, loaded));
+      }
+      setErrors(failed);
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleChangeDatasetRole(datasetId: string, nextRole: DatasetRole) {
+    setDatasets((prev) => {
+      const target = prev.find((item) => item.id === datasetId);
+      if (!target || target.role === nextRole) return prev;
+
+      return prev.map((item) => {
+        if (item.id === datasetId) {
+          return reassignDatasetRole(item, nextRole);
+        }
+        // Keep singleton roles unique by demoting any displaced singleton to extra_playlist.
+        if (SINGLETON_ROLES.has(nextRole) && item.role === nextRole) {
+          return reassignDatasetRole(item, 'extra_playlist');
+        }
+        return item;
+      });
+    });
+  }
+
+  function handleRemoveDataset(datasetId: string) {
+    setDatasets((prev) => prev.filter((item) => item.id !== datasetId));
+  }
+
+  function handleClearAll() {
+    setDatasets([]);
+    setErrors([]);
   }
 
   return (
@@ -165,7 +238,7 @@ export function App() {
           </div>
         </header>
 
-        <section className="mt-8 grid gap-6 border-b border-[var(--border-hairline)] pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
+        <section className="mt-8 grid gap-4 border-b border-[var(--border-hairline)] pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <label
@@ -176,10 +249,11 @@ export function App() {
               </label>
               <select
                 id="csv-role-select"
-                value={selectedRole}
-                onChange={(event) => setSelectedRole(event.target.value as DatasetRole)}
+                value={uploadRoleMode}
+                onChange={(event) => setUploadRoleMode(event.target.value as UploadRoleMode)}
                 className="mt-1.5 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-vermilion)] focus:outline-none"
               >
+                <option value="auto">{t.autoRole}</option>
                 <option value="primary">{t.roles.primary}</option>
                 <option value="liked_songs">{t.roles.liked_songs}</option>
                 <option value="saved_albums">{t.roles.saved_albums}</option>
@@ -189,29 +263,43 @@ export function App() {
 
             <label className="inline-flex cursor-pointer items-center justify-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-elevated)]">
               <Upload className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.5} />
-              <span>{t.chooseFile}</span>
+              <span>{t.chooseFiles}</span>
               <input
                 type="file"
                 accept=".csv,text/csv"
-                onChange={handleLocalFileChange}
+                multiple
+                onChange={handleLocalFilesChange}
                 className="sr-only"
               />
             </label>
           </div>
 
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={handleLoadDemo}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent-vermilion)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
-            ) : (
-              <Disc3 className="h-4 w-4" strokeWidth={1.5} />
+          <div className="flex flex-wrap items-center gap-3">
+            {datasets.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-secondary)] transition-colors hover:border-[var(--state-error)]/60 hover:text-[var(--ink-primary)]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.5} />
+                <span>{t.clearAll}</span>
+              </button>
             )}
-            <span>{isLoading ? t.loadingDemo : t.loadDemo}</span>
-          </button>
+
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={handleLoadDemo}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent-vermilion)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+              ) : (
+                <Disc3 className="h-4 w-4" strokeWidth={1.5} />
+              )}
+              <span>{isLoading ? t.loadingDemo : t.loadDemo}</span>
+            </button>
+          </div>
         </section>
 
         {errors.length > 0 && (
@@ -245,8 +333,8 @@ export function App() {
               const untaggedPct = Math.round(dataset.coverage.untaggedGenresRatio * 100);
               return (
                 <article key={dataset.id} className="py-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <FileSpreadsheet
                         className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]"
                         strokeWidth={1.5}
@@ -255,10 +343,31 @@ export function App() {
                         {dataset.name}
                       </h2>
                     </div>
-                    <span className="font-mono-tabular inline-flex items-center gap-1.5 text-xs text-[var(--state-ok)]">
-                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      {t.roles[dataset.role]}
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label={`${t.datasetRoleAria}: ${dataset.name}`}
+                        value={dataset.role}
+                        onChange={(event) =>
+                          handleChangeDatasetRole(dataset.id, event.target.value as DatasetRole)
+                        }
+                        className="font-mono-tabular border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--state-ok)] focus:border-[var(--accent-vermilion)] focus:outline-none"
+                      >
+                        <option value="primary">{t.roles.primary}</option>
+                        <option value="liked_songs">{t.roles.liked_songs}</option>
+                        <option value="saved_albums">{t.roles.saved_albums}</option>
+                        <option value="extra_playlist">{t.roles.extra_playlist}</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        aria-label={`${t.removeDatasetAria}: ${dataset.name}`}
+                        onClick={() => handleRemoveDataset(dataset.id)}
+                        className="inline-flex cursor-pointer items-center justify-center border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--state-error)]/60 hover:text-[var(--state-error)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      </button>
+                    </div>
                   </div>
 
                   <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
@@ -342,7 +451,9 @@ export function App() {
                           </div>
                           <span className="font-mono-tabular shrink-0 text-[var(--ink-secondary)]">
                             {track.releaseYear ?? '—'} ·{' '}
-                            {track.features.tempo !== null ? `${Math.round(track.features.tempo)} BPM` : '—'}
+                            {track.features.tempo !== null
+                              ? `${Math.round(track.features.tempo)} BPM`
+                              : '—'}
                           </span>
                         </li>
                       ))}

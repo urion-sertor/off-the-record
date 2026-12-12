@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseExportifyCsv, REQUIRED_EXPORTIFY_COLUMNS } from '../../../src/core/parser';
+import {
+  inferDatasetRoleFromFilename,
+  parseExportifyCsv,
+  reassignDatasetRole,
+  REQUIRED_EXPORTIFY_COLUMNS,
+} from '../../../src/core/parser';
 
 const FIXTURES_DIR = path.resolve(process.cwd(), 'tests', 'fixtures');
 
@@ -392,6 +397,39 @@ describe('parseExportifyCsv', () => {
       expect(liked.dataset.coverage.totalTracks).toBe(480);
       expect(albums.dataset.coverage.totalTracks).toBe(337);
       expect(albums.dataset.coverage.savedAlbumsCount).toBe(25);
+    });
+  });
+
+  describe('Role inference and reassignment helpers', () => {
+    it('infers Exportify roles from filenames and avoids duplicate primary playlists', () => {
+      expect(inferDatasetRoleFromFilename('Liked_Songs.csv', [])).toBe('liked_songs');
+      expect(inferDatasetRoleFromFilename('demo-liked-songs.csv', ['primary'])).toBe('liked_songs');
+      expect(inferDatasetRoleFromFilename('Saved_Albums.csv', [])).toBe('saved_albums');
+      expect(inferDatasetRoleFromFilename('Tus_canciones_mas_escuchadas.csv', [])).toBe('primary');
+      expect(inferDatasetRoleFromFilename('Otra_playlist.csv', ['primary'])).toBe('extra_playlist');
+    });
+
+    it('recomputes savedAlbums and coverage when reassigning role to or from saved_albums', () => {
+      const parsedAsPrimary = parseExportifyCsv({
+        csvText: readFixture('exportify-saved-albums-sample.csv'),
+        name: 'Saved_Albums.csv',
+        role: 'primary',
+      });
+      expect(parsedAsPrimary.ok).toBe(true);
+      if (!parsedAsPrimary.ok) return;
+
+      expect(parsedAsPrimary.dataset.savedAlbums).toEqual([]);
+      expect(parsedAsPrimary.dataset.coverage.savedAlbumsCount).toBe(0);
+
+      const asAlbums = reassignDatasetRole(parsedAsPrimary.dataset, 'saved_albums');
+      expect(asAlbums.role).toBe('saved_albums');
+      expect(asAlbums.savedAlbums.length).toBe(4);
+      expect(asAlbums.coverage.savedAlbumsCount).toBe(4);
+
+      const backToExtra = reassignDatasetRole(asAlbums, 'extra_playlist');
+      expect(backToExtra.role).toBe('extra_playlist');
+      expect(backToExtra.savedAlbums).toEqual([]);
+      expect(backToExtra.coverage.savedAlbumsCount).toBe(0);
     });
   });
 });

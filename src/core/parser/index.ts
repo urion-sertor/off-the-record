@@ -1,5 +1,9 @@
 export { REQUIRED_EXPORTIFY_COLUMNS, AUDIO_FEATURE_COLUMN_MAP } from './constants';
-export { parseExportifyCsv } from './exportifyParser';
+export {
+  inferDatasetRoleFromFilename,
+  parseExportifyCsv,
+  reassignDatasetRole,
+} from './exportifyParser';
 export type {
   AudioFeatures,
   DatasetRole,

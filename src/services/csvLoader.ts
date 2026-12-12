@@ -1,4 +1,9 @@
-import { parseExportifyCsv, type DatasetRole, type ParseDatasetResult } from '../core/parser';
+import {
+  inferDatasetRoleFromFilename,
+  parseExportifyCsv,
+  type DatasetRole,
+  type ParseDatasetResult,
+} from '../core/parser';
 
 export interface DemoFileDescriptor {
   id: string;
@@ -55,15 +60,33 @@ export async function loadDemoDatasets(): Promise<ParseDatasetResult[]> {
   );
 }
 
-export async function loadLocalCsvFile(
-  file: File,
-  role: DatasetRole,
-): Promise<ParseDatasetResult> {
-  const csvText = await file.text();
-  return parseExportifyCsv({
-    id: `${role}-${file.name}`,
-    csvText,
-    name: file.name,
-    role,
-  });
+export async function loadLocalCsvFiles(
+  files: readonly File[],
+  roleSelection: 'auto' | DatasetRole,
+  existingRoles: readonly DatasetRole[],
+): Promise<ParseDatasetResult[]> {
+  const occupiedRoles = [...existingRoles];
+  const results: ParseDatasetResult[] = [];
+
+  for (const file of files) {
+    const resolvedRole =
+      roleSelection === 'auto'
+        ? inferDatasetRoleFromFilename(file.name, occupiedRoles)
+        : roleSelection;
+
+    const csvText = await file.text();
+    const result = parseExportifyCsv({
+      id: `${file.name}-${file.size}-${file.lastModified}`,
+      csvText,
+      name: file.name,
+      role: resolvedRole,
+    });
+
+    if (result.ok) {
+      occupiedRoles.push(resolvedRole);
+    }
+    results.push(result);
+  }
+
+  return results;
 }

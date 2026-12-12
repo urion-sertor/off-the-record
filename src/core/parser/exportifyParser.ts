@@ -11,13 +11,58 @@ import {
   stripUtf8Bom,
 } from './fieldParsers';
 import type {
+  DatasetRole,
   ParseCoverage,
   ParseCsvInput,
   ParseDatasetResult,
+  ParsedDataset,
   ParsedTrack,
   ParseWarning,
   SavedAlbum,
 } from './types';
+
+function normalizeFilename(fileName: string): string {
+  return fileName
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function inferDatasetRoleFromFilename(
+  fileName: string,
+  existingRoles: readonly DatasetRole[],
+): DatasetRole {
+  const normalized = normalizeFilename(fileName);
+
+  if (/(^|[^a-z])(liked|me[_ -]?gusta|canciones[_ -]?que[_ -]?te[_ -]?gustan)/.test(normalized)) {
+    return 'liked_songs';
+  }
+
+  if (/(^|[^a-z])(saved[_ -]?albums?|albums?|albumes)/.test(normalized)) {
+    return 'saved_albums';
+  }
+
+  return existingRoles.includes('primary') ? 'extra_playlist' : 'primary';
+}
+
+export function reassignDatasetRole(dataset: ParsedDataset, nextRole: DatasetRole): ParsedDataset {
+  if (dataset.role === nextRole) {
+    return dataset;
+  }
+
+  const savedAlbums = nextRole === 'saved_albums' ? groupSavedAlbums(dataset.tracks) : [];
+
+  return {
+    ...dataset,
+    role: nextRole,
+    savedAlbums,
+    coverage: {
+      ...dataset.coverage,
+      savedAlbumsCount: savedAlbums.length,
+    },
+  };
+}
 
 function groupSavedAlbums(tracks: ParsedTrack[]): SavedAlbum[] {
   const albumMap = new Map<
