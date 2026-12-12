@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import {
   QUADRANT_LABELS,
@@ -24,6 +25,9 @@ interface ValenceEnergyQuadrantProps {
   meanEnergy: number | null;
   contextMeanValence?: number | null;
   contextMeanEnergy?: number | null;
+  focusQuadrant?: ValenceEnergyQuadrant | null;
+  quadrantTag?: string | null;
+  animateBurst?: boolean;
   locale: Locale;
 }
 
@@ -60,6 +64,21 @@ const QUADRANT_POSITIONS: ReadonlyArray<{
   { key: 'calm', x: VIEW_W - PAD_RIGHT - 10, y: VIEW_H - PAD_BOTTOM - 10, anchor: 'end' },
 ];
 
+const QUADRANT_RECTS: Record<
+  ValenceEnergyQuadrant,
+  { x: number; y: number; width: number; height: number }
+> = {
+  tension: { x: PAD_LEFT, y: PAD_TOP, width: PLOT_W / 2, height: PLOT_H / 2 },
+  euphoria: { x: PAD_LEFT + PLOT_W / 2, y: PAD_TOP, width: PLOT_W / 2, height: PLOT_H / 2 },
+  melancholy: { x: PAD_LEFT, y: PAD_TOP + PLOT_H / 2, width: PLOT_W / 2, height: PLOT_H / 2 },
+  calm: {
+    x: PAD_LEFT + PLOT_W / 2,
+    y: PAD_TOP + PLOT_H / 2,
+    width: PLOT_W / 2,
+    height: PLOT_H / 2,
+  },
+};
+
 export function ValenceEnergyQuadrant({
   points,
   totalClassified,
@@ -69,14 +88,19 @@ export function ValenceEnergyQuadrant({
   meanEnergy,
   contextMeanValence = null,
   contextMeanEnergy = null,
+  focusQuadrant = null,
+  quadrantTag = null,
+  animateBurst = false,
   locale,
 }: ValenceEnergyQuadrantProps) {
   const t = UI_MESSAGES[locale];
+  const prefersReducedMotion = useReducedMotion();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<QuadrantTrackPoint | null>(null);
   const [lockedPoint, setLockedPoint] = useState<QuadrantTrackPoint | null>(null);
 
   const activePoint = lockedPoint ?? hoveredPoint;
+  const highlightedQuadrant = focusQuadrant ?? quadrants.dominantQuadrant;
   const midX = toSvgX(0.5);
   const midY = toSvgY(0.5);
 
@@ -174,6 +198,22 @@ export function ValenceEnergyQuadrant({
         </div>
       </div>
 
+      {focusQuadrant && quadrantTag ? (
+        <motion.div
+          initial={{ opacity: 0, x: -8 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[var(--accent-vermilion)] bg-[var(--bg-surface)]/80 px-3.5 py-2 text-xs"
+        >
+          <span className="font-mono-tabular shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--accent-vermilion)]">
+            {QUADRANT_LABELS[focusQuadrant][locale].toUpperCase()} ·{' '}
+            {formatPercent(quadrants.ratios[focusQuadrant], locale)}
+          </span>
+          <span className="text-[var(--ink-primary)]/92">{quadrantTag}</span>
+        </motion.div>
+      ) : null}
+
       <div className="mt-4 border-y border-[var(--border-hairline)] py-3">
         <svg
           ref={svgRef}
@@ -195,6 +235,26 @@ export function ValenceEnergyQuadrant({
             stroke="#2A2622"
             strokeWidth={1}
           />
+
+          {/* AI-focused quadrant spotlight zone */}
+          {focusQuadrant ? (
+            <motion.rect
+              x={QUADRANT_RECTS[focusQuadrant].x + 1}
+              y={QUADRANT_RECTS[focusQuadrant].y + 1}
+              width={QUADRANT_RECTS[focusQuadrant].width - 2}
+              height={QUADRANT_RECTS[focusQuadrant].height - 2}
+              fill="#E2583E"
+              stroke="#E2583E"
+              strokeWidth={1}
+              strokeDasharray="4 4"
+              strokeOpacity={0.45}
+              initial={{ fillOpacity: 0 }}
+              whileInView={{ fillOpacity: 0.08 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55 }}
+              pointerEvents="none"
+            />
+          ) : null}
 
           {/* Quarter grid lines */}
           {[0.25, 0.75].map((tick) => (
@@ -242,7 +302,7 @@ export function ValenceEnergyQuadrant({
 
           {/* Quadrant corner labels */}
           {QUADRANT_POSITIONS.map(({ key, x, y, anchor }) => {
-            const isDominant = quadrants.dominantQuadrant === key;
+            const isDominant = highlightedQuadrant === key;
             const share = formatPercent(quadrants.ratios[key], locale);
             return (
               <text
@@ -285,21 +345,39 @@ export function ValenceEnergyQuadrant({
             </g>
           ) : null}
 
-          {/* Track scatter dots */}
-          {points.map((point) => {
+          {/* Track scatter dots (radial burst from center on Scene 02 entry) */}
+          {points.map((point, index) => {
             const cx = toSvgX(point.valence);
             const cy = toSvgY(point.energy);
             const isSelected = activePoint?.trackUri === point.trackUri;
+            const shouldBurst = animateBurst && !prefersReducedMotion;
+            const staggerDelay = 0.16 + (index % 28) * 0.012;
+
             return (
-              <circle
+              <motion.circle
                 key={point.trackUri}
                 cx={cx}
                 cy={cy}
                 r={isSelected ? 6.5 : 4.2}
                 fill={isSelected ? '#F2EDE4' : '#E2583E'}
-                fillOpacity={isSelected ? 1 : 0.65}
+                fillOpacity={isSelected ? 1 : 0.68}
                 stroke={isSelected ? '#E2583E' : '#0D0C0B'}
                 strokeWidth={isSelected ? 2 : 0.6}
+                initial={
+                  shouldBurst
+                    ? { x: midX - cx, y: midY - cy, opacity: 0 }
+                    : false
+                }
+                animate={shouldBurst ? { x: 0, y: 0, opacity: 1 } : undefined}
+                transition={
+                  shouldBurst
+                    ? {
+                        duration: 0.72,
+                        delay: staggerDelay,
+                        ease: [0.16, 1, 0.3, 1],
+                      }
+                    : undefined
+                }
                 tabIndex={0}
                 role="button"
                 aria-label={`${point.trackName} — ${formatArtistsList(point.artists, locale)}`}
@@ -331,9 +409,21 @@ export function ValenceEnergyQuadrant({
             />
           ) : null}
 
-          {/* Spotlight mean centroid crosshair */}
+          {/* Spotlight mean centroid crosshair (+ subtle pulse ring in AI Mode) */}
           {meanValence !== null && meanEnergy !== null ? (
             <g pointerEvents="none">
+              {focusQuadrant && !prefersReducedMotion ? (
+                <motion.circle
+                  cx={toSvgX(meanValence)}
+                  cy={toSvgY(meanEnergy)}
+                  r={10}
+                  fill="none"
+                  stroke="#C8A25A"
+                  strokeWidth={1.25}
+                  animate={{ r: [9, 20, 9], opacity: [0.65, 0, 0.65] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+                />
+              ) : null}
               <line
                 x1={toSvgX(meanValence) - 10}
                 y1={toSvgY(meanEnergy)}

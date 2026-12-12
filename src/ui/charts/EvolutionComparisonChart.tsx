@@ -1,12 +1,15 @@
+import { motion } from 'framer-motion';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import type { AiEvolutionFocusTrait } from '../../core/ai';
 import type { DatasetStatsProfile } from '../../core/stats';
 import type { Locale } from '../../core/stories';
 import { formatDecimal, formatSignedDelta } from '../i18n/formatters';
@@ -15,10 +18,13 @@ import { UI_MESSAGES } from '../i18n/messages';
 interface EvolutionComparisonChartProps {
   primaryProfile: DatasetStatsProfile;
   likedProfile: DatasetStatsProfile;
+  focusTrait?: AiEvolutionFocusTrait | null;
+  pivotCallout?: string | null;
   locale: Locale;
 }
 
 interface TraitDatum {
+  key: AiEvolutionFocusTrait;
   trait: string;
   historic: number;
   current: number;
@@ -65,16 +71,20 @@ function ComparisonTooltip({
 export function EvolutionComparisonChart({
   primaryProfile,
   likedProfile,
+  focusTrait = null,
+  pivotCallout = null,
   locale,
 }: EvolutionComparisonChartProps) {
   const t = UI_MESSAGES[locale];
 
   const candidates: Array<{
+    key: AiEvolutionFocusTrait;
     trait: string;
     historic: number | null;
     current: number | null;
   }> = [
     {
+      key: 'valence',
       trait: t.chapter4.traitValence,
       historic:
         likedProfile.features.valence !== null ? likedProfile.features.valence.mean * 100 : null,
@@ -84,6 +94,7 @@ export function EvolutionComparisonChart({
           : null,
     },
     {
+      key: 'energy',
       trait: t.chapter4.traitEnergy,
       historic:
         likedProfile.features.energy !== null ? likedProfile.features.energy.mean * 100 : null,
@@ -91,6 +102,7 @@ export function EvolutionComparisonChart({
         primaryProfile.features.energy !== null ? primaryProfile.features.energy.mean * 100 : null,
     },
     {
+      key: 'danceability',
       trait: t.chapter4.traitDanceability,
       historic:
         likedProfile.features.danceability !== null
@@ -102,6 +114,7 @@ export function EvolutionComparisonChart({
           : null,
     },
     {
+      key: 'acousticness',
       trait: t.chapter4.traitAcousticness,
       historic:
         likedProfile.features.acousticness !== null
@@ -113,6 +126,7 @@ export function EvolutionComparisonChart({
           : null,
     },
     {
+      key: 'explicit',
       trait: t.chapter4.traitExplicit,
       historic: likedProfile.explicitRatio * 100,
       current: primaryProfile.explicitRatio * 100,
@@ -120,15 +134,19 @@ export function EvolutionComparisonChart({
   ];
 
   const data: TraitDatum[] = candidates
-    .filter((c): c is { trait: string; historic: number; current: number } => {
-      return c.historic !== null && c.current !== null;
-    })
+    .filter(
+      (c): c is { key: AiEvolutionFocusTrait; trait: string; historic: number; current: number } =>
+        c.historic !== null && c.current !== null,
+    )
     .map((c) => ({
+      key: c.key,
       trait: c.trait,
       historic: Number(c.historic.toFixed(1)),
       current: Number(c.current.toFixed(1)),
       delta: Number((c.current - c.historic).toFixed(1)),
     }));
+
+  const focusedDatum = focusTrait ? data.find((d) => d.key === focusTrait) ?? null : null;
 
   return (
     <div>
@@ -159,6 +177,24 @@ export function EvolutionComparisonChart({
           </span>
         </div>
       </div>
+
+      {pivotCallout ? (
+        <motion.div
+          initial={{ opacity: 0, x: -8 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[var(--accent-vermilion)] bg-[var(--bg-surface)]/80 px-3.5 py-2 text-xs"
+        >
+          {focusedDatum ? (
+            <span className="font-mono-tabular shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--accent-vermilion)]">
+              {locale === 'es' ? 'GIRO CLAVE' : 'KEY SHIFT'} · {focusedDatum.trait} (
+              {formatSignedDelta(focusedDatum.delta, locale, 1, ' pp')})
+            </span>
+          ) : null}
+          <span className="text-[var(--ink-primary)]/92">{pivotCallout}</span>
+        </motion.div>
+      ) : null}
 
       <div
         className="mt-5 h-72 w-full sm:h-80"
@@ -202,17 +238,31 @@ export function EvolutionComparisonChart({
             <Bar
               dataKey="historic"
               fill="#C8A25A"
-              fillOpacity={0.78}
               radius={[0, 1, 1, 0]}
               barSize={10}
-            />
+            >
+              {data.map((entry) => (
+                <Cell
+                  key={`hist-${entry.key}`}
+                  fill="#C8A25A"
+                  fillOpacity={!focusTrait || entry.key === focusTrait ? 0.88 : 0.34}
+                />
+              ))}
+            </Bar>
             <Bar
               dataKey="current"
               fill="#E2583E"
-              fillOpacity={0.94}
               radius={[0, 1, 1, 0]}
               barSize={10}
-            />
+            >
+              {data.map((entry) => (
+                <Cell
+                  key={`curr-${entry.key}`}
+                  fill="#E2583E"
+                  fillOpacity={!focusTrait || entry.key === focusTrait ? 1 : 0.38}
+                />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>

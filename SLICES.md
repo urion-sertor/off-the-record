@@ -11,7 +11,8 @@
 | **S-01** | Esqueleto, Parser Exportify y Demo Anonimizada | `Completado` | *Walking skeleton*, CI y parser TDD con casos sucios reales |
 | **S-02** | Motor Estadístico, Cruces y `StoryDefinition` | `Completado` | Métricas exactas, deltas y contrato extensible de historias |
 | **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Completado` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
-| **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Pendiente` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
+| **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Completado` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
+| **S-04b** | Experiencia Cinemática por Escenas (Estilo Wrapped) | `Completado` | *Stage* `100dvh` tipo Stories, contadores, explosión SVG y reveal teatral |
 | **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Pendiente` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
 | **S-06** | Pulido `impeccable`, CSP y Despliegue Cloudflare | `Pendiente` | Auditoría `360px`, headers CSP, Lighthouse y `README.md` |
 
@@ -25,14 +26,15 @@ flowchart LR
     S02["S-02: Motor Estadístico y Stories"]
     S03["S-03: Ingesta y Scrollytelling Base"]
     S04["S-04: BYOK y Veredicto IA"]
+    S04b["S-04b: Stage Cinemático Wrapped"]
     S05["S-05: Explorador y Tarjetas PNG"]
     S06["S-06: Pulido, CSP y Deploy"]
 
     S01 --> S02
     S02 --> S03
     S03 --> S04
-    S03 --> S05
-    S04 --> S05
+    S04 --> S04b
+    S04b --> S05
     S05 --> S06
 ```
 
@@ -89,6 +91,18 @@ flowchart LR
 - **Gate del slice:**
   - TDD `Vitest` obligatorio de **contrato y privacidad**: verificar que el `SummaryPayload` jamás contiene `Track URI`, `ISRC`, `Added By` ni filas crudas; tests de validación `zod` y manejo de respuestas malformadas/errores HTTP con *fetch* mockeado.
   - Prueba real manual en navegador con una clave válida (y simulación de clave errónea verificando vuelta limpia a Modo Base).
+
+---
+
+### S-04b — Experiencia Cinemática por Escenas (Estilo Wrapped)
+- **Valor entregable:** Transformación del Modo Historia en una experiencia teatral a pantalla completa tipo Stories (*Wrapped* bajo dirección estética analógica de `DESIGN.md`), con barra de progreso superior, navegación clic/teclado/swipe y toggle instantáneo `Escenas / Lectura`.
+- **Alcance:**
+  - Primitivas cinéticas (`AnimatedCounter`, `MaskedLineReveal`, `VinylGrooveBackdrop` giratorio y pulso sincronizado al BPM real) respetando `prefers-reduced-motion`.
+  - 7 escenas coreografiadas con `AnimatePresence`: Portada cinética, El Archivo con contador heroico + callouts, ADN Sonoro con explosión radial de puntos en el cuadrante + consola BPM/VU, El Contraste en duelo *split-screen* con choque animado, La Evolución con rasgo pivote iluminado, **Reveal teatral con suspense** del Arquetipo y Radiografía Final con espectros de contradicción.
+  - Compatibilidad íntegra en **Modo Base** y potenciado en **Modo Off The Record (IA)** con toggle `IA / Base` en vivo y diseño responsivo `360px` / escritorio.
+- **Gate del slice:**
+  - `typecheck + lint + test + build` en verde.
+  - Revisión interactiva en navegador a escritorio (`1280px+`) y móvil (`360px`) verificando transiciones fluidas entre las 7 escenas, explosión del cuadrante, reveal del arquetipo y cero desbordes horizontales.
 
 ---
 

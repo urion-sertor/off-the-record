@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Bar,
   BarChart,
@@ -16,6 +17,7 @@ import { UI_MESSAGES } from '../i18n/messages';
 
 interface TimelineChartProps {
   timeline: TimelineSummary;
+  peakCallout?: string | null;
   locale: Locale;
 }
 
@@ -52,7 +54,11 @@ function TimelineTooltip({ active, payload, locale, metricLabel }: CustomTooltip
   );
 }
 
-export function TimelineChart({ timeline, locale }: TimelineChartProps) {
+export function TimelineChart({
+  timeline,
+  peakCallout = null,
+  locale,
+}: TimelineChartProps) {
   const t = UI_MESSAGES[locale];
   const canToggleMonth = timeline.byMonth.length > 1;
   const [granularity, setGranularity] = useState<'year' | 'month'>(
@@ -78,6 +84,18 @@ export function TimelineChart({ timeline, locale }: TimelineChartProps) {
           count: bucket.count,
           isPeak: timeline.peakMonth?.yearMonth === bucket.yearMonth,
         }));
+
+  const peakBadgeLabel =
+    effectiveGranularity === 'year'
+      ? timeline.peakYear
+        ? `${timeline.peakYear.year} · ${formatInteger(timeline.peakYear.count, locale)}`
+        : null
+      : timeline.peakMonth
+        ? `${formatYearMonthLabel(timeline.peakMonth.yearMonth, locale)} · ${formatInteger(
+            timeline.peakMonth.count,
+            locale,
+          )}`
+        : null;
 
   return (
     <div>
@@ -123,6 +141,23 @@ export function TimelineChart({ timeline, locale }: TimelineChartProps) {
           </div>
         ) : null}
       </div>
+
+      {peakCallout ? (
+        <motion.div
+          initial={{ opacity: 0, x: -8 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[var(--accent-vermilion)] bg-[var(--bg-surface)]/80 px-3.5 py-2 text-xs"
+        >
+          {peakBadgeLabel ? (
+            <span className="font-mono-tabular shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--accent-vermilion)]">
+              {locale === 'es' ? 'PICO' : 'PEAK'} · {peakBadgeLabel}
+            </span>
+          ) : null}
+          <span className="text-[var(--ink-primary)]/92">{peakCallout}</span>
+        </motion.div>
+      ) : null}
 
       <div
         className="mt-5 h-56 w-full sm:h-64"

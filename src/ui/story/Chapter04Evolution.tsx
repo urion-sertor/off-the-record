@@ -1,3 +1,4 @@
+import type { AiEvolutionChapter, AiMotionProfile } from '../../core/ai';
 import type { EvolutionChapterData, Locale } from '../../core/stories';
 import {
   formatDecimal,
@@ -6,6 +7,7 @@ import {
   formatSignedPercentagePoints,
 } from '../i18n/formatters';
 import { UI_MESSAGES } from '../i18n/messages';
+import { AiLinerNote } from '../components/AiLinerNote';
 import { ChapterHeader } from '../components/ChapterHeader';
 import { ChapterReveal, EditorialBlock } from '../components/EditorialMotion';
 import { DecadesArcChart } from '../charts/DecadesArcChart';
@@ -13,6 +15,8 @@ import { EvolutionComparisonChart } from '../charts/EvolutionComparisonChart';
 
 interface Chapter04EvolutionProps {
   chapter: EvolutionChapterData;
+  aiChapter?: AiEvolutionChapter | null;
+  motionProfile?: AiMotionProfile | null;
   locale: Locale;
 }
 
@@ -23,7 +27,12 @@ function joinNaturalClauses(clauses: string[], locale: Locale): string {
   return `${clauses.slice(0, -1).join(', ')}${conj}${clauses[clauses.length - 1]}`;
 }
 
-export function Chapter04Evolution({ chapter, locale }: Chapter04EvolutionProps) {
+export function Chapter04Evolution({
+  chapter,
+  aiChapter = null,
+  motionProfile = null,
+  locale,
+}: Chapter04EvolutionProps) {
   const t = UI_MESSAGES[locale];
   const isCrossMode =
     chapter.mode === 'cross_dataset' &&
@@ -31,7 +40,7 @@ export function Chapter04Evolution({ chapter, locale }: Chapter04EvolutionProps)
     chapter.deltas !== null &&
     chapter.overlapInLiked !== null;
 
-  // Build plain-language narrative covering ONLY shifts that are actually noticeable (skip noise)
+  // Build plain-language narrative covering ONLY shifts that are actually noticeable (Base Mode)
   const shiftClauses: string[] = [];
   if (isCrossMode && chapter.deltas) {
     const {
@@ -96,54 +105,74 @@ export function Chapter04Evolution({ chapter, locale }: Chapter04EvolutionProps)
   const lastDecade = chapter.decades[chapter.decades.length - 1] ?? null;
 
   return (
-    <ChapterReveal id="the_evolution">
+    <ChapterReveal id="the_evolution" motionProfile={motionProfile}>
       <ChapterHeader spec={chapter.spec} locale={locale} />
 
       {isCrossMode && chapter.likedProfile && chapter.deltas && chapter.overlapInLiked ? (
         <>
-          {/* Headline loyalty reading + real shifts paragraph */}
-          <div className="editorial-measure space-y-3 text-base leading-relaxed text-[var(--ink-primary)] sm:text-lg">
-            <p>
-              {(() => {
-                const ratio = chapter.overlapInLiked.overlapRatioOfPrimary;
-                const pct = formatPercent(ratio, locale);
-                if (ratio < 0.35) return t.chapter4.loyaltyLow(pct);
-                if (ratio < 0.6) return t.chapter4.loyaltyMid(pct);
-                return t.chapter4.loyaltyHigh(pct);
-              })()}
-            </p>
+          {/* Headline loyalty reading + real shifts (Surgical AI Take or Base Mode) */}
+          {aiChapter ? (
+            <AiLinerNote
+              headline={aiChapter.headline}
+              take={aiChapter.take}
+              motionProfile={motionProfile}
+              locale={locale}
+            />
+          ) : (
+            <div className="editorial-measure space-y-3 text-base leading-relaxed text-[var(--ink-primary)] sm:text-lg">
+              <p>
+                {(() => {
+                  const ratio = chapter.overlapInLiked.overlapRatioOfPrimary;
+                  const pct = formatPercent(ratio, locale);
+                  if (ratio < 0.35) return t.chapter4.loyaltyLow(pct);
+                  if (ratio < 0.6) return t.chapter4.loyaltyMid(pct);
+                  return t.chapter4.loyaltyHigh(pct);
+                })()}
+              </p>
 
-            <p className="text-sm text-[var(--ink-secondary)] sm:text-base">
-              {shiftClauses.length > 0
-                ? (() => {
-                    const joined = joinNaturalClauses(shiftClauses.slice(0, 3), locale);
-                    return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`;
-                  })()
-                : t.chapter4.shiftStableSummary}
-              {chapter.overlapInSavedAlbums &&
-              chapter.overlapInSavedAlbums.overlapRatioOfPrimary >= 0.1
-                ? ` ${t.chapter4.loyaltyAlbumsAddon(
-                    formatPercent(chapter.overlapInSavedAlbums.overlapRatioOfPrimary, locale),
-                  )}`
-                : ''}
-            </p>
-          </div>
+              <p className="text-sm text-[var(--ink-secondary)] sm:text-base">
+                {shiftClauses.length > 0
+                  ? (() => {
+                      const joined = joinNaturalClauses(shiftClauses.slice(0, 3), locale);
+                      return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`;
+                    })()
+                  : t.chapter4.shiftStableSummary}
+                {chapter.overlapInSavedAlbums &&
+                chapter.overlapInSavedAlbums.overlapRatioOfPrimary >= 0.1
+                  ? ` ${t.chapter4.loyaltyAlbumsAddon(
+                      formatPercent(chapter.overlapInSavedAlbums.overlapRatioOfPrimary, locale),
+                    )}`
+                  : ''}
+              </p>
+            </div>
+          )}
 
-          {/* Focal visual: Historic vs Current grouped horizontal bars */}
-          <EditorialBlock className="mt-10">
+          {/* Focal visual: Historic vs Current grouped bars with AI focus spotlight */}
+          <EditorialBlock className="mt-10" motionProfile={motionProfile}>
             <EvolutionComparisonChart
               primaryProfile={chapter.primaryProfile}
               likedProfile={chapter.likedProfile}
+              focusTrait={aiChapter?.focusTrait ?? null}
+              pivotCallout={aiChapter?.pivotCallout ?? null}
               locale={locale}
             />
           </EditorialBlock>
 
-          {/* Rising vs Fading Genres (only when genuine shifts exist) */}
+          {/* Rising vs Fading Genres (with dynamic AI shift caption) */}
           {hasMeaningfulGenreShifts ? (
-            <EditorialBlock className="mt-10 border-t border-[var(--border-hairline)] pt-8">
+            <EditorialBlock
+              motionProfile={motionProfile}
+              className="mt-10 border-t border-[var(--border-hairline)] pt-8"
+            >
               <h3 className="font-mono-tabular text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                 {t.chapter4.genreShiftsTitle}
               </h3>
+
+              {aiChapter?.genreShiftTake ? (
+                <p className="mt-2 border-l border-[var(--accent-brass)]/70 pl-3 text-xs italic text-[var(--ink-secondary)]">
+                  {aiChapter.genreShiftTake}
+                </p>
+              ) : null}
 
               <div className="mt-4 grid gap-8 md:grid-cols-2">
                 {risingGenres.length > 0 ? (
@@ -198,29 +227,48 @@ export function Chapter04Evolution({ chapter, locale }: Chapter04EvolutionProps)
       ) : (
         /* Single-dataset Decades Fallback Mode */
         <>
-          <div className="editorial-measure space-y-3 text-base leading-relaxed text-[var(--ink-primary)] sm:text-lg">
-            {chapter.decades.length >= 2 && firstDecade && lastDecade && topDecadeBucket ? (
-              <p>
-                {t.chapter4.decadesLead(
-                  chapter.decades.length,
-                  firstDecade.label,
-                  lastDecade.label,
-                  topDecadeBucket.label,
-                )}
+          {aiChapter ? (
+            <AiLinerNote
+              headline={aiChapter.headline}
+              take={aiChapter.take}
+              motionProfile={motionProfile}
+              locale={locale}
+            />
+          ) : (
+            <div className="editorial-measure space-y-3 text-base leading-relaxed text-[var(--ink-primary)] sm:text-lg">
+              {chapter.decades.length >= 2 && firstDecade && lastDecade && topDecadeBucket ? (
+                <p>
+                  {t.chapter4.decadesLead(
+                    chapter.decades.length,
+                    firstDecade.label,
+                    lastDecade.label,
+                    topDecadeBucket.label,
+                  )}
+                </p>
+              ) : topDecadeBucket ? (
+                <p>{t.chapter4.decadesSingleLead(topDecadeBucket.label)}</p>
+              ) : (
+                <p>{t.chapter4.noDecadesData}</p>
+              )}
+              <p className="text-xs text-[var(--ink-secondary)] sm:text-sm">
+                {t.chapter4.decadesAside}
               </p>
-            ) : topDecadeBucket ? (
-              <p>{t.chapter4.decadesSingleLead(topDecadeBucket.label)}</p>
-            ) : (
-              <p>{t.chapter4.noDecadesData}</p>
-            )}
-            <p className="text-xs text-[var(--ink-secondary)] sm:text-sm">
-              {t.chapter4.decadesAside}
-            </p>
-          </div>
+            </div>
+          )}
 
           {chapter.decades.length > 0 ? (
-            <EditorialBlock className="mt-10">
-              <DecadesArcChart decades={chapter.decades} locale={locale} />
+            <EditorialBlock className="mt-10" motionProfile={motionProfile}>
+              <DecadesArcChart
+                decades={chapter.decades}
+                preferredMetric={aiChapter?.focusTrait === 'energy' ? 'energy' : 'valence'}
+                pivotCallout={aiChapter?.pivotCallout ?? null}
+                locale={locale}
+              />
+              {aiChapter?.genreShiftTake ? (
+                <p className="mt-3 border-l border-[var(--accent-brass)]/70 pl-3 text-xs italic text-[var(--ink-secondary)]">
+                  {aiChapter.genreShiftTake}
+                </p>
+              ) : null}
             </EditorialBlock>
           ) : null}
         </>

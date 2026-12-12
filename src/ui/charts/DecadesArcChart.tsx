@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Bar,
   CartesianGrid,
@@ -16,6 +17,8 @@ import { UI_MESSAGES } from '../i18n/messages';
 
 interface DecadesArcChartProps {
   decades: readonly DecadeStatsBucket[];
+  preferredMetric?: 'valence' | 'energy';
+  pivotCallout?: string | null;
   locale: Locale;
 }
 
@@ -63,9 +66,15 @@ function DecadeTooltip({
   );
 }
 
-export function DecadesArcChart({ decades, locale }: DecadesArcChartProps) {
+export function DecadesArcChart({
+  decades,
+  preferredMetric = 'valence',
+  pivotCallout = null,
+  locale,
+}: DecadesArcChartProps) {
   const t = UI_MESSAGES[locale];
-  const [metric, setMetric] = useState<'valence' | 'energy'>('valence');
+  const [userMetric, setUserMetric] = useState<'valence' | 'energy' | null>(null);
+  const metric = userMetric ?? preferredMetric;
 
   const data: DecadeDatum[] = decades.map((bucket) => {
     const raw = metric === 'valence' ? bucket.meanValence : bucket.meanEnergy;
@@ -110,7 +119,7 @@ export function DecadesArcChart({ decades, locale }: DecadesArcChartProps) {
                 key={mode}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setMetric(mode)}
+                onClick={() => setUserMetric(mode)}
                 className={`font-mono-tabular cursor-pointer px-2.5 py-1 text-[11px] transition-colors ${
                   active
                     ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)]'
@@ -123,6 +132,21 @@ export function DecadesArcChart({ decades, locale }: DecadesArcChartProps) {
           })}
         </div>
       </div>
+
+      {pivotCallout ? (
+        <motion.div
+          initial={{ opacity: 0, x: -8 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[var(--accent-vermilion)] bg-[var(--bg-surface)]/80 px-3.5 py-2 text-xs"
+        >
+          <span className="font-mono-tabular shrink-0 text-[11px] uppercase tracking-[0.12em] text-[var(--accent-vermilion)]">
+            {locale === 'es' ? 'ARCO' : 'ARC'} · {metricLabel.toUpperCase()}
+          </span>
+          <span className="text-[var(--ink-primary)]/92">{pivotCallout}</span>
+        </motion.div>
+      ) : null}
 
       <div
         className="mt-5 h-60 w-full sm:h-64"

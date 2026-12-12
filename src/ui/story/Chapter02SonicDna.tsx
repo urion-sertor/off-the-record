@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { AiMotionProfile, AiSonicDnaChapter } from '../../core/ai';
 import {
   extractQuadrantPoints,
   QUADRANT_LABELS,
@@ -8,19 +9,25 @@ import {
 import type { Locale, SonicDnaChapterData } from '../../core/stories';
 import { formatBpm, formatDb, formatPercent } from '../i18n/formatters';
 import { UI_MESSAGES } from '../i18n/messages';
+import { AiLinerNote } from '../components/AiLinerNote';
 import { ChapterHeader } from '../components/ChapterHeader';
 import { ChapterReveal, EditorialBlock } from '../components/EditorialMotion';
+import { StudioPulseConsole } from '../components/StudioPulseConsole';
 import { ValenceEnergyQuadrant } from '../charts/ValenceEnergyQuadrant';
 
 interface Chapter02SonicDnaProps {
   chapter: SonicDnaChapterData;
   analysis: LibraryAnalysis;
+  aiChapter?: AiSonicDnaChapter | null;
+  motionProfile?: AiMotionProfile | null;
   locale: Locale;
 }
 
 export function Chapter02SonicDna({
   chapter,
   analysis,
+  aiChapter = null,
+  motionProfile = null,
   locale,
 }: Chapter02SonicDnaProps) {
   const t = UI_MESSAGES[locale];
@@ -41,7 +48,7 @@ export function Chapter02SonicDna({
   const majorRatio = chapter.tonality.mode.majorRatio;
   const dominant = chapter.quadrants.dominantQuadrant;
 
-  // Pick the single sharpest emotional conclusion (paradox first, otherwise dominant mood)
+  // Base Mode deterministic emotional conclusion
   let emotionalLead: string | null = null;
   if (
     energyMean !== null &&
@@ -65,7 +72,6 @@ export function Chapter02SonicDna({
     );
   }
 
-  // Only surface studio characteristics (mode / loudness / pulse) when they actually say something distinct
   const studioNotes: string[] = [];
   if (chapter.tonality.mode.knownCount > 0) {
     if (minorRatio >= 0.58 && !(valenceMean !== null && valenceMean >= 0.55)) {
@@ -94,11 +100,18 @@ export function Chapter02SonicDna({
   }
 
   return (
-    <ChapterReveal id="sonic_dna">
+    <ChapterReveal id="sonic_dna" motionProfile={motionProfile}>
       <ChapterHeader spec={chapter.spec} locale={locale} />
 
-      {/* Narrative emotional framing */}
-      {emotionalLead ? (
+      {/* Narrative emotional framing (Surgical AI Take or Base Mode) */}
+      {aiChapter ? (
+        <AiLinerNote
+          headline={aiChapter.headline}
+          take={aiChapter.take}
+          motionProfile={motionProfile}
+          locale={locale}
+        />
+      ) : emotionalLead ? (
         <div className="editorial-measure space-y-3 text-base leading-relaxed text-[var(--ink-primary)] sm:text-lg">
           <p>{emotionalLead}</p>
           {studioNotes.length > 0 ? (
@@ -109,8 +122,19 @@ export function Chapter02SonicDna({
         </div>
       ) : null}
 
-      {/* Undisputed centerpiece: Interactive Valence x Energy Quadrant */}
-      <EditorialBlock className="mt-10">
+      {/* AI-Directed Analog Studio Console (BPM Oscilloscope + VU Loudness + Micro-Reads) */}
+      {aiChapter ? (
+        <StudioPulseConsole
+          tempoMean={tempoMean}
+          loudnessMeanDb={loudnessMean}
+          readings={aiChapter.studioReadings}
+          motionProfile={motionProfile}
+          locale={locale}
+        />
+      ) : null}
+
+      {/* Undisputed centerpiece: Interactive Valence x Energy Quadrant with AI focus highlight */}
+      <EditorialBlock className="mt-10" motionProfile={motionProfile}>
         <ValenceEnergyQuadrant
           points={quadrantData.points}
           totalClassified={quadrantData.totalClassified}
@@ -120,6 +144,8 @@ export function Chapter02SonicDna({
           meanEnergy={energyMean}
           contextMeanValence={chapter.contextProfile?.features.valence?.mean ?? null}
           contextMeanEnergy={chapter.contextProfile?.features.energy?.mean ?? null}
+          focusQuadrant={aiChapter?.focusQuadrant ?? null}
+          quadrantTag={aiChapter?.quadrantTag ?? null}
           locale={locale}
         />
       </EditorialBlock>

@@ -172,6 +172,69 @@ export interface UiMessages {
     colophonTopCta: string;
   };
   shortChapters: Record<Exclude<StoryChapterId, 'share_cards'>, string>;
+  byok: {
+    headerModeBase: string;
+    headerKeyReady: string;
+    headerModeAi: string;
+    headerLoading: string;
+    headerAria: string;
+    modalEyebrow: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    closeModalAria: string;
+    providerLabel: string;
+    compatiblePresetLabel: string;
+    baseUrlLabel: string;
+    baseUrlPlaceholder: string;
+    modelPresetsLabel: string;
+    modelInputLabel: string;
+    modelInputPlaceholder: string;
+    apiKeyLabel: string;
+    apiKeyOptionalBadge: string;
+    getKeyLink: string;
+    showKeyAria: string;
+    hideKeyAria: string;
+    rememberCheckboxLabel: string;
+    storageHintSession: string;
+    storageHintLocal: string;
+    clearKeyCta: string;
+    clearedFeedback: string;
+    privacyInspectorToggle: string;
+    privacyInspectorNoData: string;
+    privacyBadgeLine: (kb: string, datasets: number) => string;
+    privacyChecksLine: string;
+    saveAndGenerateCta: string;
+    saveOnlyCta: string;
+    cancelCta: string;
+    validationMissingKey: string;
+    validationMissingModel: string;
+    validationInvalidUrl: string;
+    storyBarEyebrowBase: string;
+    storyBarEyebrowReady: string;
+    storyBarEyebrowAi: (providerLabel: string, model: string) => string;
+    storyBarInviteBase: string;
+    storyBarReadyHint: (model: string) => string;
+    storyBarStaleLocale: (cachedLocale: Locale) => string;
+    storyBarStaleDatasets: string;
+    connectByokCta: string;
+    generateAiCta: string;
+    regenerateAiCta: string;
+    configureCta: string;
+    toggleAiLabel: string;
+    toggleBaseLabel: string;
+    toggleAria: string;
+    loadingStatus: (model: string) => string;
+    cancelRequestCta: string;
+    errorRetryCta: string;
+    errorAdjustKeyCta: string;
+    errorKeepBaseCta: string;
+    aiNoteEyebrow: string;
+    verdictAiEyebrow: (archetype: string) => string;
+    verdictAiFindingsTitle: string;
+    verdictBaseUnlockTitle: string;
+    verdictBaseUnlockBody: string;
+    colophonAiActive: (providerLabel: string, model: string) => string;
+  };
 }
 
 export const UI_MESSAGES: Record<Locale, UiMessages> = {
@@ -411,6 +474,81 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       the_evolution: 'Evolución',
       the_verdict: 'Veredicto',
     },
+    byok: {
+      headerModeBase: 'Modo Base',
+      headerKeyReady: 'IA lista',
+      headerModeAi: 'Off The Record',
+      headerLoading: 'Consultando...',
+      headerAria: 'Configurar clave IA propia (BYOK)',
+      modalEyebrow: 'BYOK · TRAE TU PROPIA CLAVE',
+      modalTitle: 'Modo Off The Record',
+      modalSubtitle:
+        'Conecta tu propio modelo directamente desde el navegador para redactar toda la edición psicológica en una única llamada JSON.',
+      closeModalAria: 'Cerrar configuración BYOK',
+      providerLabel: 'Proveedor',
+      compatiblePresetLabel: 'Acceso rápido',
+      baseUrlLabel: 'URL base del endpoint',
+      baseUrlPlaceholder: 'https://openrouter.ai/api/v1 o http://localhost:11434/v1',
+      modelPresetsLabel: 'Modelos sugeridos',
+      modelInputLabel: 'Identificador del modelo (editable)',
+      modelInputPlaceholder: 'Escribe o elige un ID de modelo',
+      apiKeyLabel: 'API Key',
+      apiKeyOptionalBadge: 'OPCIONAL EN LOCAL',
+      getKeyLink: 'Obtener clave',
+      showKeyAria: 'Mostrar API Key',
+      hideKeyAria: 'Ocultar API Key',
+      rememberCheckboxLabel: 'Recordar en este navegador (localStorage)',
+      storageHintSession:
+        'Por defecto tu clave se guarda solo en sessionStorage y se destruye al cerrar la pestaña.',
+      storageHintLocal:
+        'Guardada en localStorage de este navegador. Puedes borrarla de inmediato en cualquier momento.',
+      clearKeyCta: 'Borrar clave',
+      clearedFeedback: 'Clave y configuración borradas de este navegador.',
+      privacyInspectorToggle: 'Ver JSON exacto que se enviará',
+      privacyInspectorNoData:
+        'Carga tus CSVs o la biblioteca de ejemplo para inspeccionar el JSON agregado exacto.',
+      privacyBadgeLine: (kb, datasets) =>
+        `${kb} KB agregados · ${datasets} ${datasets === 1 ? 'archivo' : 'archivos'} resumidos`,
+      privacyChecksLine: '0 Track URIs · 0 ISRCs · 0 Added By · 0 filas crudas',
+      saveAndGenerateCta: 'Guardar y generar lectura IA',
+      saveOnlyCta: 'Guardar configuración',
+      cancelCta: 'Cancelar',
+      validationMissingKey: 'Introduce tu API Key para este proveedor.',
+      validationMissingModel: 'Indica un identificador de modelo válido.',
+      validationInvalidUrl:
+        'Usa una URL válida https:// o http://localhost:11434/v1 para Ollama local.',
+      storyBarEyebrowBase: 'MODO BASE · CÁLCULO LOCAL',
+      storyBarEyebrowReady: 'BYOK LISTO · DISPARO MANUAL',
+      storyBarEyebrowAi: (providerLabel, model) => `OFF THE RECORD · ${providerLabel} · ${model}`,
+      storyBarInviteBase:
+        'Conecta tu propia API Key para desbloquear la lectura psicológica sin filtros en una sola llamada privada.',
+      storyBarReadyHint: (model) =>
+        `Modelo listo (${model}). Pulsa cuando quieras generar la lectura IA — nunca consumimos tokens sin tu clic.`,
+      storyBarStaleLocale: (cachedLocale) =>
+        `Tienes una lectura IA en ${cachedLocale === 'es' ? 'español' : 'inglés'} guardada en esta sesión. Estás viendo Modo Base en español; pulsa para generar también en español.`,
+      storyBarStaleDatasets:
+        'Tus archivos CSV han cambiado. Estás viendo Modo Base actualizado; pulsa para regenerar la lectura IA sobre esta biblioteca.',
+      connectByokCta: 'Conectar IA (BYOK)',
+      generateAiCta: 'Generar lectura IA',
+      regenerateAiCta: 'Regenerar',
+      configureCta: 'Configurar',
+      toggleAiLabel: 'IA',
+      toggleBaseLabel: 'Base',
+      toggleAria: 'Alternar entre narrativa IA y Modo Base',
+      loadingStatus: (model) => `Consultando ${model} con tu resumen anónimo...`,
+      cancelRequestCta: 'Cancelar',
+      errorRetryCta: 'Reintentar',
+      errorAdjustKeyCta: 'Ajustar clave',
+      errorKeepBaseCta: 'Seguir en Modo Base',
+      aiNoteEyebrow: 'OFF THE RECORD · NOTA DE LIBRETO IA',
+      verdictAiEyebrow: (archetype) => `VEREDICTO OFF THE RECORD · ${archetype.toUpperCase()}`,
+      verdictAiFindingsTitle: 'Contradicciones y firma psicológica',
+      verdictBaseUnlockTitle: 'Desbloquea el veredicto Off The Record con tu propia IA',
+      verdictBaseUnlockBody:
+        'En Modo Base ves los hallazgos deterministas locales. Conecta tu clave BYOK para generar el ensayo editorial completo y las cápsulas del Explorador en una sola llamada privada.',
+      colophonAiActive: (providerLabel, model) =>
+        `Lectura generada vía ${providerLabel} (${model}) usando únicamente tu resumen agregado`,
+    },
   },
 
   en: {
@@ -648,6 +786,81 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       the_contrast: 'Contrast',
       the_evolution: 'Evolution',
       the_verdict: 'Verdict',
+    },
+    byok: {
+      headerModeBase: 'Base Mode',
+      headerKeyReady: 'AI ready',
+      headerModeAi: 'Off The Record',
+      headerLoading: 'Querying...',
+      headerAria: 'Configure BYOK AI key',
+      modalEyebrow: 'BYOK · BRING YOUR OWN KEY',
+      modalTitle: 'Off The Record Mode',
+      modalSubtitle:
+        'Connect your own model directly from your browser to write the full psychological edition in a single structured JSON call.',
+      closeModalAria: 'Close BYOK configuration',
+      providerLabel: 'Provider',
+      compatiblePresetLabel: 'Quick preset',
+      baseUrlLabel: 'Endpoint base URL',
+      baseUrlPlaceholder: 'https://openrouter.ai/api/v1 or http://localhost:11434/v1',
+      modelPresetsLabel: 'Suggested models',
+      modelInputLabel: 'Model identifier (editable)',
+      modelInputPlaceholder: 'Type or choose a model ID',
+      apiKeyLabel: 'API Key',
+      apiKeyOptionalBadge: 'OPTIONAL LOCALLY',
+      getKeyLink: 'Get API key',
+      showKeyAria: 'Show API key',
+      hideKeyAria: 'Hide API key',
+      rememberCheckboxLabel: 'Remember in this browser (localStorage)',
+      storageHintSession:
+        'By default your key is kept in sessionStorage only and wiped when you close this tab.',
+      storageHintLocal:
+        'Saved in this browser localStorage. You can wipe it immediately at any time.',
+      clearKeyCta: 'Clear key',
+      clearedFeedback: 'Key and settings wiped from this browser.',
+      privacyInspectorToggle: 'Inspect exact JSON payload to be sent',
+      privacyInspectorNoData:
+        'Load your CSVs or the sample library to inspect the exact aggregated JSON payload.',
+      privacyBadgeLine: (kb, datasets) =>
+        `${kb} KB aggregated · ${datasets} ${datasets === 1 ? 'file' : 'files'} summarized`,
+      privacyChecksLine: '0 Track URIs · 0 ISRCs · 0 Added By · 0 raw rows',
+      saveAndGenerateCta: 'Save & generate AI reading',
+      saveOnlyCta: 'Save settings',
+      cancelCta: 'Cancel',
+      validationMissingKey: 'Enter your API key for this provider.',
+      validationMissingModel: 'Specify a valid model identifier.',
+      validationInvalidUrl:
+        'Enter a valid https:// URL or http://localhost:11434/v1 for local Ollama.',
+      storyBarEyebrowBase: 'BASE MODE · LOCAL ENGINE',
+      storyBarEyebrowReady: 'BYOK READY · MANUAL TRIGGER',
+      storyBarEyebrowAi: (providerLabel, model) => `OFF THE RECORD · ${providerLabel} · ${model}`,
+      storyBarInviteBase:
+        'Connect your own API key to unlock the unfiltered psychological reading in one private call.',
+      storyBarReadyHint: (model) =>
+        `Model ready (${model}). Click whenever you want to generate the AI reading—tokens are never spent automatically.`,
+      storyBarStaleLocale: (cachedLocale) =>
+        `You already generated an AI reading in ${cachedLocale === 'es' ? 'Spanish' : 'English'} this session. Showing Base Mode in English; click to generate in English too.`,
+      storyBarStaleDatasets:
+        'Your loaded CSVs changed. Showing updated Base Mode; click to regenerate the AI reading for this library.',
+      connectByokCta: 'Connect AI (BYOK)',
+      generateAiCta: 'Generate AI reading',
+      regenerateAiCta: 'Regenerate',
+      configureCta: 'Settings',
+      toggleAiLabel: 'AI',
+      toggleBaseLabel: 'Base',
+      toggleAria: 'Switch between AI narrative and Base Mode',
+      loadingStatus: (model) => `Querying ${model} with your redacted summary...`,
+      cancelRequestCta: 'Cancel',
+      errorRetryCta: 'Retry',
+      errorAdjustKeyCta: 'Edit key',
+      errorKeepBaseCta: 'Continue in Base Mode',
+      aiNoteEyebrow: 'OFF THE RECORD · AI LINER NOTE',
+      verdictAiEyebrow: (archetype) => `OFF THE RECORD VERDICT · ${archetype.toUpperCase()}`,
+      verdictAiFindingsTitle: 'Contradictions & sonic signature',
+      verdictBaseUnlockTitle: 'Unlock the Off The Record verdict with your own AI',
+      verdictBaseUnlockBody:
+        'Base Mode shows deterministic local findings. Connect your BYOK key to generate the full editorial essay and Explorer capsules in one private call.',
+      colophonAiActive: (providerLabel, model) =>
+        `Narrative generated via ${providerLabel} (${model}) from aggregated summary only`,
     },
   },
 };

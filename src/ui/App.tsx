@@ -1,5 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import {
+  AI_PROVIDER_CATALOG,
+  computeLibraryFingerprint,
+  type AiClientError,
+  type AiProviderId,
+  type AiStoryNarrative,
+} from '../core/ai';
 import {
   reassignDatasetRole,
   type DatasetRole,
@@ -8,10 +15,24 @@ import {
 } from '../core/parser';
 import { analyzeLibrary } from '../core/stats';
 import { OFF_THE_RECORD_STORY, resolveStoryAnalysis, type Locale } from '../core/stories';
+import {
+  clearStoredByokSettings,
+  generateStoryNarrative,
+  isByokConfigReady,
+  loadStoredByokSettings,
+  saveStoredByokSettings,
+  type StoredByokSettings,
+} from '../services/ai';
 import { loadDemoDatasets, loadLocalCsvFiles } from '../services/csvLoader';
-import { HeaderBar, type ActiveChapterId } from './components/HeaderBar';
+import { ByokModal } from './byok/ByokModal';
+import {
+  HeaderBar,
+  type ActiveChapterId,
+  type ByokHeaderStatus,
+} from './components/HeaderBar';
 import { UI_MESSAGES } from './i18n/messages';
 import { LandingView } from './landing/LandingView';
+import type { AiStaleContext, StoryPresentationMode } from './story/StoryView';
 
 const StoryView = lazy(() => import('./story/StoryView'));
 
@@ -24,6 +45,13 @@ const CHAPTER_IDS: readonly ActiveChapterId[] = [
   'the_evolution',
   'the_verdict',
 ];
+
+interface CachedAiNarrativeEntry {
+  narrative: AiStoryNarrative;
+  provider: AiProviderId;
+  model: string;
+  generatedAtIso: string;
+}
 
 function upsertDatasets(existing: ParsedDataset[], incoming: ParsedDataset[]): ParsedDataset[] {
   let next = [...existing];
@@ -46,8 +74,27 @@ export function App() {
   const [loadingKind, setLoadingKind] = useState<'demo' | 'files' | null>(null);
   const [activeChapter, setActiveChapter] = useState<ActiveChapterId>('the_archive');
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [storyPresentation, setStoryPresentation] = useState<StoryPresentationMode>('stage');
+
+  // BYOK & AI narrative state (in-memory cache keyed by `${libraryFingerprint}::${locale}`)
+  const [byokSettings, setByokSettings] = useState<StoredByokSettings | null>(() =>
+    loadStoredByokSettings(),
+  );
+  const [isByokModalOpen, setIsByokModalOpen] = useState(false);
+  const [narrativeCache, setNarrativeCache] = useState<Record<string, CachedAiNarrativeEntry>>({});
+  const [narrativeMode, setNarrativeMode] = useState<'ai' | 'base'>('ai');
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
+  const [aiError, setAiError] = useState<AiClientError | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const t = UI_MESSAGES[locale];
+
+  // Abort any in-flight AI request on unmount
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   // Keep <html lang> and document title aligned with active locale
   useEffect(() => {
@@ -69,6 +116,36 @@ export function App() {
     () => (analysis ? resolveStoryAnalysis(OFF_THE_RECORD_STORY, analysis) : null),
     [analysis],
   );
+
+  const libraryFingerprint = useMemo(
+    () => (analysis ? computeLibraryFingerprint(analysis) : null),
+    [analysis],
+  );
+
+  const activeCacheKey = libraryFingerprint ? `${libraryFingerprint}::${locale}` : null;
+  const activeCachedEntry = activeCacheKey ? narrativeCache[activeCacheKey] ?? null : null;
+
+  const staleContext: AiStaleContext = useMemo(() => {
+    if (!libraryFingerprint || activeCachedEntry !== null) return null;
+    const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
+    if (narrativeCache[`${libraryFingerprint}::${otherLocale}`]) {
+      return { kind: 'locale', cachedLocale: otherLocale };
+    }
+    if (Object.keys(narrativeCache).length > 0) {
+      return { kind: 'datasets' };
+    }
+    return null;
+  }, [activeCachedEntry, libraryFingerprint, locale, narrativeCache]);
+
+  const byokReady = isByokConfigReady(byokSettings);
+
+  const byokHeaderStatus: ByokHeaderStatus = isGeneratingAi
+    ? 'loading'
+    : activeCachedEntry !== null && narrativeMode === 'ai'
+      ? 'active'
+      : byokReady
+        ? 'ready'
+        : 'base';
 
   // Track active chapter & scroll reading progress when Story view is mounted
   useEffect(() => {
@@ -109,6 +186,90 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  async function triggerAiGeneration(configOverride?: StoredByokSettings) {
+    const activeConfig = configOverride ?? byokSettings;
+    if (!analysis || !libraryFingerprint) return;
+
+    if (!activeConfig || !isByokConfigReady(activeConfig)) {
+      setIsByokModalOpen(true);
+      return;
+    }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const targetLocale = locale;
+    const targetKey = `${libraryFingerprint}::${targetLocale}`;
+
+    setIsGeneratingAi(true);
+    setAiError(null);
+
+    try {
+      const result = await generateStoryNarrative({
+        config: activeConfig,
+        analysis,
+        locale: targetLocale,
+        story: OFF_THE_RECORD_STORY,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      if (result.ok) {
+        setNarrativeCache((prev) => ({
+          ...prev,
+          [targetKey]: {
+            narrative: result.narrative,
+            provider: result.provider,
+            model: result.model,
+            generatedAtIso: result.generatedAtIso,
+          },
+        }));
+        setNarrativeMode('ai');
+        setAiError(null);
+      } else {
+        setAiError(result.error);
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setIsGeneratingAi(false);
+      }
+    }
+  }
+
+  function handleCancelAiGeneration() {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsGeneratingAi(false);
+  }
+
+  function handleSaveByokSettings(settings: StoredByokSettings, shouldGenerate: boolean) {
+    saveStoredByokSettings(settings);
+    setByokSettings(settings);
+    setAiError(null);
+    setIsByokModalOpen(false);
+
+    if (shouldGenerate && analysis && story) {
+      if (view !== 'story' && datasets.some((d) => d.role === 'primary')) {
+        openStoryView();
+      }
+      void triggerAiGeneration(settings);
+    }
+  }
+
+  function handleClearByokSettings() {
+    handleCancelAiGeneration();
+    clearStoredByokSettings();
+    setByokSettings(null);
+    setNarrativeCache({});
+    setAiError(null);
+    setNarrativeMode('base');
+  }
+
   async function handleLoadDemo() {
     setIsLoading(true);
     setLoadingKind('demo');
@@ -128,6 +289,7 @@ export function App() {
 
       setDatasets(loaded);
       setErrors(failed);
+      setAiError(null);
 
       if (loaded.some((d) => d.role === 'primary')) {
         openStoryView();
@@ -179,6 +341,7 @@ export function App() {
 
       if (loaded.length > 0) {
         setDatasets((prev) => upsertDatasets(prev, loaded));
+        setAiError(null);
       }
       setErrors(failed);
     } finally {
@@ -220,12 +383,23 @@ export function App() {
   }
 
   function handleClearAll() {
+    handleCancelAiGeneration();
     setDatasets([]);
     setErrors([]);
+    setNarrativeCache({});
+    setAiError(null);
     setView('landing');
   }
 
   const showStory = view === 'story' && analysis !== null && story !== null;
+  const hasPrimaryLoaded = datasets.some((d) => d.role === 'primary');
+
+  const aiAttribution = activeCachedEntry
+    ? {
+        providerLabel: AI_PROVIDER_CATALOG[activeCachedEntry.provider].shortLabel,
+        model: activeCachedEntry.model,
+      }
+    : null;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
@@ -240,9 +414,12 @@ export function App() {
         locale={locale}
         onLocaleChange={setLocale}
         view={showStory ? 'story' : 'landing'}
+        showScrollChapterNav={showStory && storyPresentation === 'scroll'}
         datasetCount={datasets.length}
         activeChapter={activeChapter}
         scrollProgress={scrollProgress}
+        byokStatus={byokHeaderStatus}
+        onOpenByokModal={() => setIsByokModalOpen(true)}
         onOpenLanding={openLandingView}
       />
 
@@ -268,7 +445,22 @@ export function App() {
             analysis={analysis}
             story={story}
             locale={locale}
+            presentation={storyPresentation}
+            onPresentationChange={setStoryPresentation}
+            aiNarrative={activeCachedEntry?.narrative ?? null}
+            aiAttribution={aiAttribution}
+            narrativeMode={narrativeMode}
+            isByokReady={byokReady}
+            configuredModelLabel={byokSettings?.model ?? null}
+            isGeneratingAi={isGeneratingAi}
+            aiError={aiError}
+            staleContext={staleContext}
             onEditFiles={openLandingView}
+            onOpenByokModal={() => setIsByokModalOpen(true)}
+            onGenerateAi={() => void triggerAiGeneration()}
+            onCancelAi={handleCancelAiGeneration}
+            onNarrativeModeChange={setNarrativeMode}
+            onDismissAiError={() => setAiError(null)}
           />
         </Suspense>
       ) : (
@@ -289,6 +481,19 @@ export function App() {
           onPromoteAndOpen={handlePromoteAndOpen}
         />
       )}
+
+      {isByokModalOpen ? (
+        <ByokModal
+          isOpen={isByokModalOpen}
+          locale={locale}
+          initialSettings={byokSettings}
+          analysis={analysis}
+          canGenerateNow={analysis !== null && hasPrimaryLoaded}
+          onClose={() => setIsByokModalOpen(false)}
+          onSaveSettings={handleSaveByokSettings}
+          onClearSettings={handleClearByokSettings}
+        />
+      ) : null}
     </div>
   );
 }
