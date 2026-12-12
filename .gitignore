@@ -1,0 +1,35 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Personal Spotify exports (keep only anonymized demo/fixtures tracked)
+csv-examples/
+StreamingHistory*.json
+MyData/
+*.csv
+!public/demo/*.csv
+!tests/fixtures/*.csv
+
+# Tooling, tests & logs
+.playwright-mcp/
+.codegraph/
+*.log
+npm-debug.log*
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
