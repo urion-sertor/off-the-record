@@ -21,6 +21,7 @@ import { Chapter02SonicDna } from './Chapter02SonicDna';
 import { Chapter03Contrast } from './Chapter03Contrast';
 import { Chapter04Evolution } from './Chapter04Evolution';
 import { Chapter05Verdict } from './Chapter05Verdict';
+import { Chapter06ShareCards } from './Chapter06ShareCards';
 
 export type AiStaleContext =
   | { kind: 'locale'; cachedLocale: Locale }
@@ -44,6 +45,7 @@ interface StoryViewProps {
   aiError: AiClientError | null;
   staleContext: AiStaleContext;
   onEditFiles: () => void;
+  onOpenExplorer: () => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
   onCancelAi: () => void;
@@ -66,6 +68,7 @@ export function StoryView({
   aiError,
   staleContext,
   onEditFiles,
+  onOpenExplorer,
   onOpenByokModal,
   onGenerateAi,
   onCancelAi,
@@ -99,6 +102,7 @@ export function StoryView({
             onPresentationChange('scroll');
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
+          onOpenExplorer={onOpenExplorer}
           onEditFiles={onEditFiles}
           onOpenByokModal={onOpenByokModal}
           onGenerateAi={onGenerateAi}
@@ -466,9 +470,25 @@ export function StoryView({
           isByokReady={isByokReady}
           isGeneratingAi={isGeneratingAi}
           locale={locale}
-          onEditFiles={onEditFiles}
           onOpenByokModal={onOpenByokModal}
           onGenerateAi={onGenerateAi}
+        />
+
+        {/* Chapter 06 — Shareable Editorial PNG Cards */}
+        <Chapter06ShareCards
+          analysis={analysis}
+          story={story}
+          locale={locale}
+          aiNarrative={aiNarrative}
+          narrativeMode={narrativeMode}
+          motionProfile={activeMotionProfile}
+          isByokReady={isByokReady}
+          isGeneratingAi={isGeneratingAi}
+          onNarrativeModeChange={onNarrativeModeChange}
+          onOpenByokModal={onOpenByokModal}
+          onGenerateAi={onGenerateAi}
+          onOpenExplorer={onOpenExplorer}
+          onEditFiles={onEditFiles}
         />
       </main>
     </MotionConfig>

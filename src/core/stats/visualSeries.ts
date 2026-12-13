@@ -10,6 +10,14 @@ export interface BpmBin {
   ratio: number;
 }
 
+export interface LoudnessBin {
+  label: string;
+  min: number | null;
+  max: number | null;
+  count: number;
+  ratio: number;
+}
+
 export interface QuadrantTrackPoint {
   trackUri: string;
   trackName: string;
@@ -62,6 +70,51 @@ export function computeBpmDistribution(tracks: readonly ParsedTrack[]): BpmBin[]
 
   for (const bin of bins) {
     bin.ratio = validTempoCount > 0 ? bin.count / validTempoCount : 0;
+  }
+
+  return bins;
+}
+
+const LOUDNESS_BANDS: ReadonlyArray<{ label: string; min: number | null; max: number | null }> = [
+  { label: '<-14', min: null, max: -14 },
+  { label: '-14..-10', min: -14, max: -10 },
+  { label: '-10..-7', min: -10, max: -7 },
+  { label: '-7..-5', min: -7, max: -5 },
+  { label: '-5..-3', min: -5, max: -3 },
+  { label: '>-3', min: -3, max: null },
+];
+
+export function computeLoudnessDistribution(tracks: readonly ParsedTrack[]): LoudnessBin[] {
+  const bins: LoudnessBin[] = LOUDNESS_BANDS.map((band) => ({
+    label: band.label,
+    min: band.min,
+    max: band.max,
+    count: 0,
+    ratio: 0,
+  }));
+
+  let validLoudnessCount = 0;
+
+  for (const track of tracks) {
+    const loudness = track.features.loudness;
+    if (loudness === null || !Number.isFinite(loudness)) {
+      continue;
+    }
+
+    validLoudnessCount++;
+
+    for (const bin of bins) {
+      const aboveMin = bin.min === null || loudness >= bin.min;
+      const belowMax = bin.max === null || loudness < bin.max;
+      if (aboveMin && belowMax) {
+        bin.count++;
+        break;
+      }
+    }
+  }
+
+  for (const bin of bins) {
+    bin.ratio = validLoudnessCount > 0 ? bin.count / validLoudnessCount : 0;
   }
 
   return bins;

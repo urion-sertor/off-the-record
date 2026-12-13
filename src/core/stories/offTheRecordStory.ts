@@ -197,8 +197,20 @@ export function resolveStoryAnalysis(
       archetypeTag: baseVerdict.archetypeTag,
       headline: baseVerdict.headline,
       totalUniqueTracks: analysis.global.totalTracks,
+      totalDurationMs: analysis.global.totalDurationMs,
       savedAlbumsCount: archiveChapter.savedAlbumsCount,
       topArtist: spotlight.topArtists[0] ?? null,
+    },
+    archiveCard: {
+      totalUniqueTracks: analysis.global.totalTracks,
+      totalDurationMs: analysis.global.totalDurationMs,
+      uniqueArtistCount: analysis.global.uniqueArtistCount,
+      savedAlbumsCount: archiveChapter.savedAlbumsCount,
+      topArtists: analysis.global.topArtists.slice(0, 5),
+      topGenres: analysis.global.topGenres.slice(0, 4),
+      untaggedGenresRatio: analysis.global.untaggedGenresRatio,
+      peakYear: analysis.global.timeline.peakYear,
+      peakMonth: analysis.global.timeline.peakMonth,
     },
   };
 

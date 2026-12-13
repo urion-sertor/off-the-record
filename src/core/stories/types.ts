@@ -157,8 +157,20 @@ export interface ShareCardsChapterData {
     archetypeTag: LocalizedText;
     headline: LocalizedText;
     totalUniqueTracks: number;
+    totalDurationMs: number;
     savedAlbumsCount: number;
     topArtist: RankedArtistItem | null;
+  };
+  archiveCard: {
+    totalUniqueTracks: number;
+    totalDurationMs: number;
+    uniqueArtistCount: number;
+    savedAlbumsCount: number;
+    topArtists: RankedArtistItem[];
+    topGenres: RankedGenreItem[];
+    untaggedGenresRatio: number;
+    peakYear: { year: number; count: number } | null;
+    peakMonth: { yearMonth: string; count: number } | null;
   };
 }
 

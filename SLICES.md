@@ -13,7 +13,8 @@
 | **S-03** | Landing, Ingesta Multi-CSV y Scrollytelling Modo Base | `Completado` | Guía Exportify, ES/EN, capítulos 1–5 en Modo Base (`DESIGN.md`) |
 | **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Completado` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
 | **S-04b** | Experiencia Cinemática por Escenas (Estilo Wrapped) | `Completado` | *Stage* `100dvh` tipo Stories, contadores, explosión SVG y reveal teatral |
-| **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Pendiente` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
+| **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Completado` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
+| **S-05b** | Visor de Álbumes, Vista Artistas y Re-enfoque Story | `Pendiente` | Pestaña/drawer de álbumes, toggle `Artistas \| Pistas` y Story ágil conectada al Explorador |
 | **S-06** | Pulido `impeccable`, CSP y Despliegue Cloudflare | `Pendiente` | Auditoría `360px`, headers CSP, Lighthouse y `README.md` |
 
 ---
@@ -28,6 +29,7 @@ flowchart LR
     S04["S-04: BYOK y Veredicto IA"]
     S04b["S-04b: Stage Cinemático Wrapped"]
     S05["S-05: Explorador y Tarjetas PNG"]
+    S05b["S-05b: Álbumes, Artistas y Story Ágil"]
     S06["S-06: Pulido, CSP y Deploy"]
 
     S01 --> S02
@@ -35,7 +37,8 @@ flowchart LR
     S03 --> S04
     S04 --> S04b
     S04b --> S05
-    S05 --> S06
+    S05 --> S05b
+    S05b --> S06
 ```
 
 ---
@@ -114,6 +117,18 @@ flowchart LR
 - **Gate del slice:**
   - `typecheck + lint + test + build` en verde.
   - Verificación manual descargando los PNG generados (comprobando tipografías cargadas, sin cortes de texto y legibilidad con nombres largos) y comprobación del Explorador en `360px` y escritorio.
+
+---
+
+### S-05b — Visor de Álbumes, Vista Artistas en Cuadrante y Re-enfoque Editorial de Story
+- **Valor entregable:** Evolución de producto nacida del uso real de S-05: protagonismo del visor de álbumes sobre toda la biblioteca, vista alternativa por artistas en el cuadrante emocional y una experiencia `Story` más ágil y conectada con el Explorador.
+- **Alcance:**
+  - **Visor de Álbumes (Opción C):** 4.ª sub-pestaña `Álbumes` en el Explorador agrupando todos los discos presentes en cualquier CSV (con filtros rápidos *Todos / ≥ 3 pistas / Guardados* y ADN acústico propio por disco) + ficha/drawer deslizable accesible haciendo clic en cualquier nombre de álbum desde `Pistas`, `Álbumes` o `Rankings`.
+  - **Toggle `Artistas | Pistas` en el cuadrante *Valence × Energy*:** vista alternativa opt-in en el Explorador que proyecta tus artistas principales en su media acústica (burbujas proporcionales al nº de pistas con salto directo a filtrar ese artista), manteniendo intacta la vista base de pistas.
+  - **Re-enfoque de `Story` (híbrido Express + Dossier conectado):** reducir repetición frente al Explorador centrando la narrativa en el arquetipo, las contradicciones reales, el contraste y el veredicto (IA/Base) con enlaces directos *"Comprobar en Explorador"* ya prefiltrados.
+- **Gate del slice:**
+  - TDD `Vitest` en verde para agregación de álbumes y burbujas de artistas en `src/core/explorer/`.
+  - `typecheck + lint + test + build` en verde y revisión manual a `360px` y escritorio.
 
 ---
 

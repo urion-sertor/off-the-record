@@ -3,6 +3,7 @@ import { parseExportifyCsv, type ParsedDataset } from '../../../src/core/parser'
 import {
   analyzeLibrary,
   computeBpmDistribution,
+  computeLoudnessDistribution,
   extractQuadrantPoints,
   resolveTracksForRole,
 } from '../../../src/core/stats';
@@ -121,5 +122,34 @@ describe('visualSeries pure stats helpers', () => {
     expect(resolveTracksForRole(res.analysis, 'primary', primary.id)).toHaveLength(1);
     expect(resolveTracksForRole(res.analysis, 'primary', primary.id)[0]?.trackName).toBe('Top One');
     expect(resolveTracksForRole(res.analysis, 'global')).toHaveLength(2);
+  });
+
+  it('groups mastering loudness (dB) into clean studio bins while excluding null values', () => {
+    const csv = [
+      HEADER,
+      'spotify:track:1,I1,Orchestral,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.5,0.4,0,-16.4,1,0.03,0.4,0,0.1,0.3,90,4',
+      'spotify:track:2,I2,Warm,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.7,0.6,0,-11.5,1,0.04,0.2,0,0.1,0.6,100,4',
+      'spotify:track:3,I3,Balanced,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.8,0.8,0,-8.1,1,0.05,0.1,0,0.1,0.7,120,4',
+      'spotify:track:4,I4,Punchy,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.6,0.9,0,-6.0,0,0.06,0.05,0,0.1,0.4,125,4',
+      'spotify:track:5,I5,Loud,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.6,0.9,0,-4.2,0,0.06,0.05,0,0.1,0.4,130,4',
+      'spotify:track:6,I6,Brickwall,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.6,0.95,0,-2.1,0,0.06,0.05,0,0.1,0.4,140,4',
+      'spotify:track:7,I7,MissingDb,A,Art1,2020,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.6,0.5,0,,1,0.04,0.2,0,0.1,0.5,110,4',
+    ].join('\n');
+
+    const dataset = parseRequired(csv, 'loudness.csv', 'primary');
+    const bins = computeLoudnessDistribution(dataset.tracks);
+
+    expect(bins.map((b) => [b.label, b.count])).toEqual([
+      ['<-14', 1],
+      ['-14..-10', 1],
+      ['-10..-7', 1],
+      ['-7..-5', 1],
+      ['-5..-3', 1],
+      ['>-3', 1],
+    ]);
+
+    const ratioSum = bins.reduce((sum, bin) => sum + bin.ratio, 0);
+    expect(ratioSum).toBeCloseTo(1, 5);
+    expect(computeLoudnessDistribution([]).every((b) => b.count === 0 && b.ratio === 0)).toBe(true);
   });
 });

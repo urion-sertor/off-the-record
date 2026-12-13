@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { FolderInput, KeyRound, Quote, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { FolderInput, ImageDown, KeyRound, Quote, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import type { AiMotionProfile, AiVerdictNarrative } from '../../../core/ai';
 import type { Locale, VerdictChapterData } from '../../../core/stories';
 import { UI_MESSAGES } from '../../i18n/messages';
@@ -16,6 +16,7 @@ interface Scene06VerdictDossierProps {
   isGeneratingAi: boolean;
   locale: Locale;
   onReplay: () => void;
+  onOpenCards: () => void;
   onEditFiles: () => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
@@ -30,6 +31,7 @@ export function Scene06VerdictDossier({
   isGeneratingAi,
   locale,
   onReplay,
+  onOpenCards,
   onEditFiles,
   onOpenByokModal,
   onGenerateAi,
@@ -194,8 +196,8 @@ export function Scene06VerdictDossier({
           <div className="min-w-0">
             <p className="font-mono-tabular text-[10px] uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
               {locale === 'es'
-                ? 'CITA DE EDICIÓN · LISTA PARA TARJETA PNG (S-05)'
-                : 'EDITION PULL-QUOTE · READY FOR PNG CARD (S-05)'}
+                ? 'CITA DE EDICIÓN · INCLUIDA EN TU TARJETA PNG'
+                : 'EDITION PULL-QUOTE · FEATURED ON YOUR PNG CARD'}
             </p>
             <p className="font-display mt-1.5 text-lg font-normal italic text-[var(--ink-primary)] sm:text-xl">
               “{aiVerdict.shareQuote}”
@@ -262,6 +264,15 @@ export function Scene06VerdictDossier({
               <span>{t.byok.regenerateAiCta}</span>
             </button>
           ) : null}
+
+          <button
+            type="button"
+            onClick={onOpenCards}
+            className="inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent-vermilion)] px-3.5 py-1.5 text-xs font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-92"
+          >
+            <ImageDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>{locale === 'es' ? 'Ver tarjetas PNG' : 'Open PNG cards'}</span>
+          </button>
 
           <button
             type="button"

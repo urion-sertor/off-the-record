@@ -28,6 +28,7 @@ import { ByokModal } from './byok/ByokModal';
 import {
   HeaderBar,
   type ActiveChapterId,
+  type AppView,
   type ByokHeaderStatus,
 } from './components/HeaderBar';
 import { UI_MESSAGES } from './i18n/messages';
@@ -35,6 +36,8 @@ import { LandingView } from './landing/LandingView';
 import type { AiStaleContext, StoryPresentationMode } from './story/StoryView';
 
 const StoryView = lazy(() => import('./story/StoryView'));
+const ExplorerView = lazy(() => import('./explorer/ExplorerView'));
+const ShareCardsView = lazy(() => import('./cards/ShareCardsView'));
 
 const SINGLETON_ROLES = new Set<DatasetRole>(['primary', 'liked_songs', 'saved_albums']);
 
@@ -44,6 +47,7 @@ const CHAPTER_IDS: readonly ActiveChapterId[] = [
   'the_contrast',
   'the_evolution',
   'the_verdict',
+  'share_cards',
 ];
 
 interface CachedAiNarrativeEntry {
@@ -67,7 +71,7 @@ function upsertDatasets(existing: ParsedDataset[], incoming: ParsedDataset[]): P
 
 export function App() {
   const [locale, setLocale] = useState<Locale>('es');
-  const [view, setView] = useState<'landing' | 'story'>('landing');
+  const [view, setView] = useState<AppView>('landing');
   const [datasets, setDatasets] = useState<ParsedDataset[]>([]);
   const [errors, setErrors] = useState<ParseError[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -179,6 +183,22 @@ export function App() {
     setActiveChapter('the_archive');
     setScrollProgress(0);
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openExplorerView() {
+    setView('explorer');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openCardsView() {
+    setView('cards');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function handleSelectHeaderView(nextView: Exclude<AppView, 'landing'>) {
+    if (nextView === 'story') openStoryView();
+    else if (nextView === 'explorer') openExplorerView();
+    else openCardsView();
   }
 
   function openLandingView() {
@@ -391,7 +411,8 @@ export function App() {
     setView('landing');
   }
 
-  const showStory = view === 'story' && analysis !== null && story !== null;
+  const hasReadyAnalysis = analysis !== null && story !== null;
+  const activeView: AppView = hasReadyAnalysis ? view : 'landing';
   const hasPrimaryLoaded = datasets.some((d) => d.role === 'primary');
 
   const aiAttribution = activeCachedEntry
@@ -400,6 +421,22 @@ export function App() {
         model: activeCachedEntry.model,
       }
     : null;
+
+  const suspenseFallback = (
+    <main
+      id="main-content"
+      role="status"
+      aria-live="polite"
+      className="mx-auto flex min-h-[50vh] max-w-4xl items-center justify-center gap-3 px-4 text-sm text-[var(--ink-secondary)]"
+    >
+      <Loader2
+        className="h-4 w-4 animate-spin text-[var(--accent-vermilion)]"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+      <span>{t.landing.readingFiles}</span>
+    </main>
+  );
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
@@ -413,34 +450,20 @@ export function App() {
       <HeaderBar
         locale={locale}
         onLocaleChange={setLocale}
-        view={showStory ? 'story' : 'landing'}
-        showScrollChapterNav={showStory && storyPresentation === 'scroll'}
+        view={activeView}
+        hasAnalysis={hasReadyAnalysis}
+        showScrollChapterNav={activeView === 'story' && storyPresentation === 'scroll'}
         datasetCount={datasets.length}
         activeChapter={activeChapter}
         scrollProgress={scrollProgress}
         byokStatus={byokHeaderStatus}
+        onSelectView={handleSelectHeaderView}
         onOpenByokModal={() => setIsByokModalOpen(true)}
         onOpenLanding={openLandingView}
       />
 
-      {showStory ? (
-        <Suspense
-          fallback={
-            <main
-              id="main-content"
-              role="status"
-              aria-live="polite"
-              className="mx-auto flex min-h-[50vh] max-w-4xl items-center justify-center gap-3 px-4 text-sm text-[var(--ink-secondary)]"
-            >
-              <Loader2
-                className="h-4 w-4 animate-spin text-[var(--accent-vermilion)]"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span>{t.landing.readingFiles}</span>
-            </main>
-          }
-        >
+      {activeView === 'story' && hasReadyAnalysis ? (
+        <Suspense fallback={suspenseFallback}>
           <StoryView
             analysis={analysis}
             story={story}
@@ -456,11 +479,43 @@ export function App() {
             aiError={aiError}
             staleContext={staleContext}
             onEditFiles={openLandingView}
+            onOpenExplorer={openExplorerView}
             onOpenByokModal={() => setIsByokModalOpen(true)}
             onGenerateAi={() => void triggerAiGeneration()}
             onCancelAi={handleCancelAiGeneration}
             onNarrativeModeChange={setNarrativeMode}
             onDismissAiError={() => setAiError(null)}
+          />
+        </Suspense>
+      ) : activeView === 'explorer' && hasReadyAnalysis ? (
+        <Suspense fallback={suspenseFallback}>
+          <ExplorerView
+            analysis={analysis}
+            locale={locale}
+            aiNarrative={activeCachedEntry?.narrative ?? null}
+            narrativeMode={narrativeMode}
+            isByokReady={byokReady}
+            isGeneratingAi={isGeneratingAi}
+            onNarrativeModeChange={setNarrativeMode}
+            onOpenByokModal={() => setIsByokModalOpen(true)}
+            onGenerateAi={() => void triggerAiGeneration()}
+          />
+        </Suspense>
+      ) : activeView === 'cards' && hasReadyAnalysis ? (
+        <Suspense fallback={suspenseFallback}>
+          <ShareCardsView
+            analysis={analysis}
+            story={story}
+            locale={locale}
+            aiNarrative={activeCachedEntry?.narrative ?? null}
+            narrativeMode={narrativeMode}
+            isByokReady={byokReady}
+            isGeneratingAi={isGeneratingAi}
+            onNarrativeModeChange={setNarrativeMode}
+            onOpenByokModal={() => setIsByokModalOpen(true)}
+            onGenerateAi={() => void triggerAiGeneration()}
+            onOpenStory={openStoryView}
+            onOpenExplorer={openExplorerView}
           />
         </Suspense>
       ) : (
@@ -478,6 +533,7 @@ export function App() {
           onClearAll={handleClearAll}
           onDismissErrors={() => setErrors([])}
           onOpenStory={openStoryView}
+          onOpenExplorer={openExplorerView}
           onPromoteAndOpen={handlePromoteAndOpen}
         />
       )}

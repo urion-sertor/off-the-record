@@ -23,6 +23,7 @@ import { Scene03Contrast } from './scenes/Scene03Contrast';
 import { Scene04Evolution } from './scenes/Scene04Evolution';
 import { Scene05ArchetypeReveal } from './scenes/Scene05ArchetypeReveal';
 import { Scene06VerdictDossier } from './scenes/Scene06VerdictDossier';
+import { Scene07ShareCards } from './scenes/Scene07ShareCards';
 
 interface StoryStageProps {
   analysis: LibraryAnalysis;
@@ -37,6 +38,7 @@ interface StoryStageProps {
   aiError: AiClientError | null;
   staleContext: AiStaleContext;
   onSwitchToScrollView: () => void;
+  onOpenExplorer: () => void;
   onEditFiles: () => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
@@ -45,7 +47,7 @@ interface StoryStageProps {
   onDismissAiError: () => void;
 }
 
-const TOTAL_SCENES = 7;
+const TOTAL_SCENES = 8;
 
 interface SceneMeta {
   code: string;
@@ -60,6 +62,7 @@ const SCENE_LIST: readonly SceneMeta[] = [
   { code: '04', label: { es: 'La Evolución', en: 'The Evolution' } },
   { code: '05', label: { es: 'Arquetipo', en: 'Archetype' } },
   { code: '06', label: { es: 'Radiografía', en: 'Dossier' } },
+  { code: '07', label: { es: 'Tarjetas', en: 'Cards' } },
 ];
 
 export function StoryStage({
@@ -75,6 +78,7 @@ export function StoryStage({
   aiError,
   staleContext,
   onSwitchToScrollView,
+  onOpenExplorer,
   onEditFiles,
   onOpenByokModal,
   onGenerateAi,
@@ -134,7 +138,7 @@ export function StoryStage({
       } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
         event.preventDefault();
         goPrev();
-      } else if (event.key >= '1' && event.key <= '7') {
+      } else if (event.key >= '1' && event.key <= '8') {
         goToScene(Number(event.key) - 1);
       }
     }
@@ -222,10 +226,10 @@ export function StoryStage({
 
       {/* Top Stories Progress Bar + Compact Stage HUD */}
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pt-3 sm:px-8 sm:pt-4">
-        {/* 7 Clickable Stories Progress Segments */}
+        {/* 8 Clickable Stories Progress Segments */}
         <nav
           aria-label={locale === 'es' ? 'Progreso de escenas' : 'Scene progress'}
-          className="grid grid-cols-7 gap-1.5"
+          className="grid grid-cols-8 gap-1.5"
         >
           {SCENE_LIST.map((scene, idx) => {
             const isActive = idx === sceneIndex;
@@ -446,7 +450,7 @@ export function StoryStage({
                 locale={locale}
                 onContinue={goNext}
               />
-            ) : (
+            ) : sceneIndex === 6 ? (
               <Scene06VerdictDossier
                 chapter={the_verdict}
                 aiVerdict={activeAi?.verdict ?? null}
@@ -456,9 +460,26 @@ export function StoryStage({
                 isGeneratingAi={isGeneratingAi}
                 locale={locale}
                 onReplay={() => goToScene(0)}
+                onOpenCards={goNext}
                 onEditFiles={onEditFiles}
                 onOpenByokModal={onOpenByokModal}
                 onGenerateAi={onGenerateAi}
+              />
+            ) : (
+              <Scene07ShareCards
+                analysis={analysis}
+                story={story}
+                locale={locale}
+                aiNarrative={aiNarrative}
+                narrativeMode={narrativeMode}
+                motionProfile={activeMotionProfile}
+                isByokReady={isByokReady}
+                isGeneratingAi={isGeneratingAi}
+                onNarrativeModeChange={onNarrativeModeChange}
+                onOpenByokModal={onOpenByokModal}
+                onGenerateAi={onGenerateAi}
+                onOpenExplorer={onOpenExplorer}
+                onReplay={() => goToScene(0)}
               />
             )}
           </motion.section>

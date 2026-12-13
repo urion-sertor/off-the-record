@@ -124,9 +124,14 @@ describe('StoryDefinition registry and V1 contract', () => {
     expect(execution.baseVerdict.headline.en.length).toBeGreaterThan(0);
     expect(execution.baseVerdict.observations.length).toBeGreaterThan(0);
 
-    // Ch 6 (Share Cards): Pre-verified card data blocks
+    // Ch 6 (Share Cards): Pre-verified 4 card data blocks
     expect(execution.byId.share_cards.contrastCard.underground?.trackName).toBeDefined();
     expect(execution.byId.share_cards.contrastCard.mainstream?.trackName).toBeDefined();
+    expect(execution.byId.share_cards.archiveCard.totalUniqueTracks).toBe(772);
+    expect(execution.byId.share_cards.archiveCard.topArtists.length).toBeGreaterThan(0);
+    expect(execution.byId.share_cards.archiveCard.topArtists.length).toBeLessThanOrEqual(5);
+    expect(execution.byId.share_cards.archiveCard.savedAlbumsCount).toBe(25);
+    expect(execution.byId.share_cards.verdictCard.totalDurationMs).toBeGreaterThan(0);
   });
 
   it('falls back cleanly to single_dataset_decades and primary/global when only 1 CSV exists', () => {

@@ -13,6 +13,10 @@ export interface UiMessages {
     filesCount: (count: number) => string;
     chaptersAria: string;
     backToTop: string;
+    viewsAria: string;
+    viewStory: string;
+    viewExplorer: string;
+    viewCards: string;
   };
   roles: Record<DatasetRole, string>;
   profileRoles: Record<ProfileRole, string>;
@@ -51,6 +55,7 @@ export interface UiMessages {
     removeDatasetAria: string;
     clearAll: string;
     openStoryCta: string;
+    openExplorerCta: string;
     openStorySummary: (files: number, uniqueTracks: string) => string;
     primaryMissingTitle: string;
     primaryMissingBody: string;
@@ -171,7 +176,122 @@ export interface UiMessages {
     colophonEditCta: string;
     colophonTopCta: string;
   };
-  shortChapters: Record<Exclude<StoryChapterId, 'share_cards'>, string>;
+  shortChapters: Record<StoryChapterId, string>;
+  cards: {
+    stageHeadline: string;
+    chapterIntro: string;
+    formatSpec: string;
+    upgradeAiConnect: string;
+    upgradeAiGenerate: string;
+    downloadOneCta: string;
+    downloadingOne: string;
+    downloadedFeedback: string;
+    downloadAllCta: string;
+    downloadingPack: (current: number, total: number) => string;
+    exportError: string;
+    inspectHint: string;
+    inspectCardAria: string;
+    openExplorerCta: string;
+  };
+  explorer: {
+    eyebrow: string;
+    title: string;
+    tabsAria: string;
+    tabTracks: string;
+    tabLab: string;
+    tabRankings: string;
+    filtersSectionAria: string;
+    filterDataset: string;
+    scopeGlobalOption: (tracks: string) => string;
+    searchPlaceholder: string;
+    clearSearchAria: string;
+    tracksCountSuffix: string;
+    artistsCountSuffix: string;
+    albumsCountSuffix: string;
+    filtersToggleLabel: string;
+    clearFiltersCta: string;
+    filterAll: string;
+    filterArtist: string;
+    filterGenre: string;
+    filterDecade: string;
+    filterKeyMode: string;
+    filterKey: string;
+    filterKeyShort: string;
+    filterMode: string;
+    filterModeShort: string;
+    modeMajor: string;
+    modeMinor: string;
+    filterQuadrant: string;
+    filterPopularity: string;
+    filterExplicitOnly: string;
+    bpmMinAria: string;
+    bpmMaxAria: string;
+    popMinAria: string;
+    popMaxAria: string;
+    capsuleAiLabel: string;
+    capsuleBaseLabel: string;
+    capsuleAiScopeGlobalNote: string;
+    capsuleAiScopeFull: string;
+    capsuleBaseLiveCount: (count: string) => string;
+    emptyTitle: string;
+    emptyBody: string;
+    mobileSortLabel: string;
+    toggleSortDirAria: string;
+    colTrack: string;
+    colYear: string;
+    colKey: string;
+    colPopularity: string;
+    colDuration: string;
+    prevPage: string;
+    nextPage: string;
+    sheetAudioFeaturesTitle: string;
+    sheetMetadataTitle: string;
+    sheetAlbum: string;
+    sheetRelease: string;
+    sheetAddedAt: string;
+    sheetAddedAtUnknown: string;
+    sheetLabel: string;
+    sheetFilterByArtistGenre: string;
+    sheetPresentIn: string;
+    featureLabels: {
+      danceability: string;
+      energy: string;
+      valence: string;
+      acousticness: string;
+      instrumentalness: string;
+      speechiness: string;
+      liveness: string;
+      loudness: string;
+      timeSignature: string;
+    };
+    drillDownHint: string;
+    labQuadrantEyebrow: string;
+    labQuadrantTitle: string;
+    labTonalityEyebrow: string;
+    labTonalityTitle: string;
+    modeBalanceTitle: string;
+    topKeysTitle: string;
+    timeSignaturesTitle: string;
+    labTempoEyebrow: string;
+    labTempoTitle: string;
+    bpmHistogramTitle: string;
+    loudnessHistogramTitle: string;
+    loudnessScaleHint: string;
+    meanLabel: string;
+    medianLabel: string;
+    labPopularityEyebrow: string;
+    labPopularityTitle: string;
+    popularityHistogramTitle: string;
+    decadesHistogramTitle: string;
+    rankingsArtistsTitle: string;
+    rankingsGenresTitle: string;
+    rankingsAlbumsTitle: string;
+    uniqueLabel: string;
+    untaggedGenresNotice: (pct: string, count: string) => string;
+    noGenresAvailable: string;
+    noSavedAlbumsNote: string;
+    showMoreCta: (remaining: string) => string;
+  };
   byok: {
     headerModeBase: string;
     headerKeyReady: string;
@@ -249,6 +369,10 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       filesCount: (count) => `${count} CSV`,
       chaptersAria: 'Navegación de capítulos',
       backToTop: 'Volver arriba',
+      viewsAria: 'Vistas principales',
+      viewStory: 'Historia',
+      viewExplorer: 'Explorador',
+      viewCards: 'Tarjetas',
     },
     roles: {
       primary: 'Playlist principal',
@@ -319,6 +443,7 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       removeDatasetAria: 'Eliminar archivo',
       clearAll: 'Limpiar todo',
       openStoryCta: 'Abrir tu historia',
+      openExplorerCta: 'Ir al Explorador',
       openStorySummary: (files, uniqueTracks) =>
         `${files} ${files === 1 ? 'archivo' : 'archivos'} · ${uniqueTracks} pistas únicas`,
       primaryMissingTitle: 'Falta asignar una playlist principal',
@@ -473,6 +598,127 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       the_contrast: 'Contraste',
       the_evolution: 'Evolución',
       the_verdict: 'Veredicto',
+      share_cards: 'Tarjetas',
+    },
+    cards: {
+      stageHeadline: 'Láminas editoriales listas para compartir',
+      chapterIntro:
+        'Cuatro tarjetas verticales 1080×1920 con zonas seguras para Stories y cifras verificadas. Se exportan en alta resolución directamente desde tu navegador.',
+      formatSpec: '9:16 VERTICAL · 1080 × 1920 PX · PNG',
+      upgradeAiConnect: 'Añadir citas IA (BYOK)',
+      upgradeAiGenerate: 'Generar citas IA',
+      downloadOneCta: 'Descargar PNG',
+      downloadingOne: 'Renderizando...',
+      downloadedFeedback: 'Descargada',
+      downloadAllCta: 'Descargar las 4 (pack)',
+      downloadingPack: (current, total) => `Exportando ${current}/${total}...`,
+      exportError:
+        'No se pudo generar el PNG en este navegador. Inténtalo de nuevo o revisa los permisos de descarga.',
+      inspectHint: 'Ampliar',
+      inspectCardAria: 'Ampliar previsualización de tarjeta',
+      openExplorerCta: 'Bucear en el Modo Explorador',
+    },
+    explorer: {
+      eyebrow: 'MODO EXPLORADOR · LABORATORIO DE DATOS',
+      title: 'Inspecciona cada pista, tonalidad y cifra',
+      tabsAria: 'Secciones del Explorador',
+      tabTracks: 'Pistas',
+      tabLab: 'Laboratorio Acústico',
+      tabRankings: 'Rankings',
+      filtersSectionAria: 'Filtros del Explorador',
+      filterDataset: 'Dataset de origen',
+      scopeGlobalOption: (tracks) => `Biblioteca global (${tracks})`,
+      searchPlaceholder: 'Buscar pista, artista, álbum, género o sello...',
+      clearSearchAria: 'Limpiar búsqueda',
+      tracksCountSuffix: 'pistas',
+      artistsCountSuffix: 'artistas',
+      albumsCountSuffix: 'álbumes',
+      filtersToggleLabel: 'Filtros',
+      clearFiltersCta: 'Limpiar',
+      filterAll: 'Todos',
+      filterArtist: 'Artista',
+      filterGenre: 'Género',
+      filterDecade: 'Década',
+      filterKeyMode: 'Tonalidad / Modo',
+      filterKey: 'Tonalidad',
+      filterKeyShort: 'Nota',
+      filterMode: 'Modo',
+      filterModeShort: 'Modo',
+      modeMajor: 'Mayor',
+      modeMinor: 'Menor',
+      filterQuadrant: 'Cuadrante',
+      filterPopularity: 'Popularidad',
+      filterExplicitOnly: 'Explícitas',
+      bpmMinAria: 'BPM mínimo',
+      bpmMaxAria: 'BPM máximo',
+      popMinAria: 'Popularidad mínima',
+      popMaxAria: 'Popularidad máxima',
+      capsuleAiLabel: 'CÁPSULA IA · OFF THE RECORD',
+      capsuleBaseLabel: 'LECTURA TÉCNICA · MODO BASE',
+      capsuleAiScopeGlobalNote: 'Lectura IA · Biblioteca completa',
+      capsuleAiScopeFull: 'Lectura IA · Biblioteca completa',
+      capsuleBaseLiveCount: (count) => `En vivo · ${count} pistas`,
+      emptyTitle: 'Sin pistas que coincidan con estos filtros',
+      emptyBody:
+        'Prueba a relajar el rango de BPM, popularidad o limpiar alguno de los filtros activos.',
+      mobileSortLabel: 'Ordenar por',
+      toggleSortDirAria: 'Invertir ordenación',
+      colTrack: 'Pista / Artista',
+      colYear: 'Año',
+      colKey: 'Tono',
+      colPopularity: 'Pop.',
+      colDuration: 'Dur.',
+      prevPage: 'Anterior',
+      nextPage: 'Siguiente',
+      sheetAudioFeaturesTitle: 'RADIOGRAFÍA ACÚSTICA (12 FEATURES)',
+      sheetMetadataTitle: 'METADATOS Y ORIGEN',
+      sheetAlbum: 'Álbum',
+      sheetRelease: 'Lanzamiento',
+      sheetAddedAt: 'Guardada el',
+      sheetAddedAtUnknown: 'No registrada (1970 / Wrapped)',
+      sheetLabel: 'Sello',
+      sheetFilterByArtistGenre: 'FILTRAR POR ARTISTA O GÉNERO',
+      sheetPresentIn: 'PRESENTE EN TUS CSV',
+      featureLabels: {
+        danceability: 'Bailabilidad',
+        energy: 'Energía',
+        valence: 'Valencia',
+        acousticness: 'Acústica',
+        instrumentalness: 'Instrumental',
+        speechiness: 'Voz hablada',
+        liveness: 'Directo',
+        loudness: 'Volumen',
+        timeSignature: 'Compás',
+      },
+      drillDownHint: 'Pulsa cualquier barra o etiqueta para filtrar',
+      labQuadrantEyebrow: 'PLANO EMOCIONAL',
+      labQuadrantTitle: 'Cuadrante Valence × Energy',
+      labTonalityEyebrow: 'ARMONÍA Y COMPÁS',
+      labTonalityTitle: '12 tonalidades y balance Mayor / Menor',
+      modeBalanceTitle: 'BALANCE DE MODO (PULSA PARA FILTRAR)',
+      topKeysTitle: 'TONALIDADES MÁS FRECUENTES',
+      timeSignaturesTitle: 'COMPASES',
+      labTempoEyebrow: 'PULSO Y MASTERING',
+      labTempoTitle: 'Distribución de Tempo (BPM) y Volumen (dB)',
+      bpmHistogramTitle: 'Histograma de BPM (pulsa una banda)',
+      loudnessHistogramTitle: 'Presión sonora de masterización (dB)',
+      loudnessScaleHint: 'Más cerca de 0 dB = master más comprimido y frontal.',
+      meanLabel: 'Media',
+      medianLabel: 'Mediana',
+      labPopularityEyebrow: 'ALCANCE Y ÉPOCA',
+      labPopularityTitle: 'Histograma de Popularidad y Décadas',
+      popularityHistogramTitle: 'Popularidad Spotify (0–100)',
+      decadesHistogramTitle: 'Pistas por década (pulsa para filtrar)',
+      rankingsArtistsTitle: 'Ranking completo de artistas',
+      rankingsGenresTitle: 'Ranking completo de géneros',
+      rankingsAlbumsTitle: 'Álbumes guardados',
+      uniqueLabel: 'únicos',
+      untaggedGenresNotice: (pct, count) =>
+        `${pct} de estas pistas (${count}) llegan sin género en Exportify y se excluyen del ranking sin inventar categorías.`,
+      noGenresAvailable: 'No hay pistas etiquetadas con género en esta selección.',
+      noSavedAlbumsNote:
+        'Carga tu CSV de Saved Albums desde Archivos para desbloquear el listado agrupado de discos completos.',
+      showMoreCta: (remaining) => `Mostrar más (${remaining} restantes)`,
     },
     byok: {
       headerModeBase: 'Modo Base',
@@ -562,6 +808,10 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       filesCount: (count) => `${count} CSV`,
       chaptersAria: 'Chapter navigation',
       backToTop: 'Back to top',
+      viewsAria: 'Main views',
+      viewStory: 'Story',
+      viewExplorer: 'Explorer',
+      viewCards: 'Cards',
     },
     roles: {
       primary: 'Primary playlist',
@@ -632,6 +882,7 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       removeDatasetAria: 'Remove file',
       clearAll: 'Clear all',
       openStoryCta: 'Open your story',
+      openExplorerCta: 'Open Explorer',
       openStorySummary: (files, uniqueTracks) =>
         `${files} ${files === 1 ? 'file' : 'files'} · ${uniqueTracks} unique tracks`,
       primaryMissingTitle: 'A primary playlist is required',
@@ -786,6 +1037,127 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       the_contrast: 'Contrast',
       the_evolution: 'Evolution',
       the_verdict: 'Verdict',
+      share_cards: 'Cards',
+    },
+    cards: {
+      stageHeadline: 'Editorial posters ready to share',
+      chapterIntro:
+        'Four vertical 1080×1920 posters with safe Story margins and verified figures. Exported at full resolution directly in your browser.',
+      formatSpec: '9:16 VERTICAL · 1080 × 1920 PX · PNG',
+      upgradeAiConnect: 'Add AI quotes (BYOK)',
+      upgradeAiGenerate: 'Generate AI quotes',
+      downloadOneCta: 'Download PNG',
+      downloadingOne: 'Rendering...',
+      downloadedFeedback: 'Downloaded',
+      downloadAllCta: 'Download all 4 (pack)',
+      downloadingPack: (current, total) => `Exporting ${current}/${total}...`,
+      exportError:
+        'Could not render the PNG in this browser. Try again or check download permissions.',
+      inspectHint: 'Expand',
+      inspectCardAria: 'Expand card preview',
+      openExplorerCta: 'Dive into Explorer Mode',
+    },
+    explorer: {
+      eyebrow: 'EXPLORER MODE · DATA LAB',
+      title: 'Inspect every track, key, and number',
+      tabsAria: 'Explorer sections',
+      tabTracks: 'Tracks',
+      tabLab: 'Acoustic Lab',
+      tabRankings: 'Rankings',
+      filtersSectionAria: 'Explorer filters',
+      filterDataset: 'Source dataset',
+      scopeGlobalOption: (tracks) => `Global library (${tracks})`,
+      searchPlaceholder: 'Search track, artist, album, genre, or label...',
+      clearSearchAria: 'Clear search',
+      tracksCountSuffix: 'tracks',
+      artistsCountSuffix: 'artists',
+      albumsCountSuffix: 'albums',
+      filtersToggleLabel: 'Filters',
+      clearFiltersCta: 'Clear',
+      filterAll: 'All',
+      filterArtist: 'Artist',
+      filterGenre: 'Genre',
+      filterDecade: 'Decade',
+      filterKeyMode: 'Key / Mode',
+      filterKey: 'Key',
+      filterKeyShort: 'Key',
+      filterMode: 'Mode',
+      filterModeShort: 'Mode',
+      modeMajor: 'Major',
+      modeMinor: 'Minor',
+      filterQuadrant: 'Quadrant',
+      filterPopularity: 'Popularity',
+      filterExplicitOnly: 'Explicit',
+      bpmMinAria: 'Minimum BPM',
+      bpmMaxAria: 'Maximum BPM',
+      popMinAria: 'Minimum popularity',
+      popMaxAria: 'Maximum popularity',
+      capsuleAiLabel: 'AI CAPSULE · OFF THE RECORD',
+      capsuleBaseLabel: 'TECHNICAL READ · BASE MODE',
+      capsuleAiScopeGlobalNote: 'AI read · Full library',
+      capsuleAiScopeFull: 'AI read · Full library',
+      capsuleBaseLiveCount: (count) => `Live · ${count} tracks`,
+      emptyTitle: 'No tracks match these filters',
+      emptyBody:
+        'Try widening the BPM or popularity range, or clearing one of the active filters.',
+      mobileSortLabel: 'Sort by',
+      toggleSortDirAria: 'Toggle sort direction',
+      colTrack: 'Track / Artist',
+      colYear: 'Year',
+      colKey: 'Key',
+      colPopularity: 'Pop.',
+      colDuration: 'Time',
+      prevPage: 'Prev',
+      nextPage: 'Next',
+      sheetAudioFeaturesTitle: 'ACOUSTIC X-RAY (12 FEATURES)',
+      sheetMetadataTitle: 'METADATA & PROVENANCE',
+      sheetAlbum: 'Album',
+      sheetRelease: 'Release date',
+      sheetAddedAt: 'Saved on',
+      sheetAddedAtUnknown: 'Not recorded (1970 / Wrapped)',
+      sheetLabel: 'Label',
+      sheetFilterByArtistGenre: 'FILTER BY ARTIST OR GENRE',
+      sheetPresentIn: 'PRESENT IN YOUR CSVS',
+      featureLabels: {
+        danceability: 'Danceability',
+        energy: 'Energy',
+        valence: 'Valence',
+        acousticness: 'Acousticness',
+        instrumentalness: 'Instrumentalness',
+        speechiness: 'Speechiness',
+        liveness: 'Liveness',
+        loudness: 'Loudness',
+        timeSignature: 'Time sig.',
+      },
+      drillDownHint: 'Click any bar or tag to filter',
+      labQuadrantEyebrow: 'EMOTIONAL PLANE',
+      labQuadrantTitle: 'Valence × Energy Quadrant',
+      labTonalityEyebrow: 'HARMONY & METER',
+      labTonalityTitle: '12 Musical Keys & Major / Minor Split',
+      modeBalanceTitle: 'MODE BALANCE (CLICK TO FILTER)',
+      topKeysTitle: 'TOP KEY SIGNATURES',
+      timeSignaturesTitle: 'TIME SIGNATURES',
+      labTempoEyebrow: 'PULSE & MASTERING',
+      labTempoTitle: 'Tempo (BPM) & Loudness (dB) Distributions',
+      bpmHistogramTitle: 'BPM Histogram (click a band)',
+      loudnessHistogramTitle: 'Mastering Loudness (dB)',
+      loudnessScaleHint: 'Closer to 0 dB = louder, more compressed master.',
+      meanLabel: 'Mean',
+      medianLabel: 'Median',
+      labPopularityEyebrow: 'REACH & ERA',
+      labPopularityTitle: 'Popularity Histogram & Decades',
+      popularityHistogramTitle: 'Spotify Popularity (0–100)',
+      decadesHistogramTitle: 'Tracks by decade (click to filter)',
+      rankingsArtistsTitle: 'Full Artist Ranking',
+      rankingsGenresTitle: 'Full Genre Ranking',
+      rankingsAlbumsTitle: 'Saved Albums',
+      uniqueLabel: 'unique',
+      untaggedGenresNotice: (pct, count) =>
+        `${pct} of these tracks (${count}) arrive without genre tags in Exportify and are excluded rather than inventing categories.`,
+      noGenresAvailable: 'No genre-tagged tracks in this selection.',
+      noSavedAlbumsNote:
+        'Load your Saved Albums CSV from Files to unlock the grouped full-album ledger.',
+      showMoreCta: (remaining) => `Show more (${remaining} left)`,
     },
     byok: {
       headerModeBase: 'Base Mode',

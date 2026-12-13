@@ -11,10 +11,11 @@ export {
 } from './musicTheory';
 export {
   computeBpmDistribution,
+  computeLoudnessDistribution,
   extractQuadrantPoints,
   resolveTracksForRole,
 } from './visualSeries';
-export type { BpmBin, QuadrantTrackPoint } from './visualSeries';
+export type { BpmBin, LoudnessBin, QuadrantTrackPoint } from './visualSeries';
 export type {
   AnalyzeLibraryResult,
   AudioFeatureStatsMap,

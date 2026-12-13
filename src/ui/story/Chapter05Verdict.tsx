@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, FolderInput, KeyRound, Quote, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowDown, KeyRound, Quote, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { AiMotionProfile, AiVerdictNarrative } from '../../core/ai';
 import type { Locale, VerdictChapterData } from '../../core/stories';
 import { UI_MESSAGES } from '../i18n/messages';
@@ -16,7 +16,6 @@ interface Chapter05VerdictProps {
   isByokReady: boolean;
   isGeneratingAi: boolean;
   locale: Locale;
-  onEditFiles: () => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
 }
@@ -29,7 +28,6 @@ export function Chapter05Verdict({
   isByokReady,
   isGeneratingAi,
   locale,
-  onEditFiles,
   onOpenByokModal,
   onGenerateAi,
 }: Chapter05VerdictProps) {
@@ -333,25 +331,12 @@ export function Chapter05Verdict({
             </button>
           ) : null}
 
-          <button
-            type="button"
-            onClick={onEditFiles}
-            className="inline-flex cursor-pointer items-center gap-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-secondary)]/60 hover:bg-[var(--bg-elevated)]"
-          >
-            <FolderInput
-              className="h-3.5 w-3.5 text-[var(--accent-brass)]"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-            <span>{t.chapter5.colophonEditCta}</span>
-          </button>
-
           <a
-            href="#story-top"
-            className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+            href="#share_cards"
+            className="inline-flex items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-vermilion)]/70 hover:text-[var(--ink-primary)]"
           >
-            <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            <span>{t.chapter5.colophonTopCta}</span>
+            <ArrowDown className="h-3.5 w-3.5 text-[var(--accent-vermilion)]" strokeWidth={1.5} aria-hidden="true" />
+            <span>{locale === 'es' ? 'Ir a Tarjetas PNG' : 'Jump to PNG Cards'}</span>
           </a>
         </div>
       </EditorialBlock>

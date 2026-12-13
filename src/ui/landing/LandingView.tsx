@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
+  Compass,
   Disc3,
   Loader2,
   ShieldCheck,
@@ -28,6 +29,7 @@ interface LandingViewProps {
   onClearAll: () => void;
   onDismissErrors: () => void;
   onOpenStory: () => void;
+  onOpenExplorer: () => void;
   onPromoteAndOpen: (datasetId: string) => void;
 }
 
@@ -45,6 +47,7 @@ export function LandingView({
   onClearAll,
   onDismissErrors,
   onOpenStory,
+  onOpenExplorer,
   onPromoteAndOpen,
 }: LandingViewProps) {
   const t = UI_MESSAGES[locale];
@@ -319,14 +322,29 @@ export function LandingView({
                   </button>
 
                   {hasPrimary ? (
-                    <button
-                      type="button"
-                      onClick={onOpenStory}
-                      className="inline-flex cursor-pointer items-center gap-2 bg-[var(--accent-vermilion)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-92"
-                    >
-                      <span>{t.landing.openStoryCta}</span>
-                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={onOpenExplorer}
+                        className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-brass)]/70 hover:bg-[var(--bg-elevated)]"
+                      >
+                        <Compass
+                          className="h-3.5 w-3.5 text-[var(--accent-brass)]"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        <span>{t.landing.openExplorerCta}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={onOpenStory}
+                        className="inline-flex cursor-pointer items-center gap-2 bg-[var(--accent-vermilion)] px-5 py-2.5 text-sm font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-92"
+                      >
+                        <span>{t.landing.openStoryCta}</span>
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </>
                   ) : null}
                 </div>
               </>
