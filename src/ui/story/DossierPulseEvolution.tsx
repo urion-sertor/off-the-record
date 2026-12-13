@@ -108,7 +108,7 @@ export function DossierPulseEvolution({
           {/* 4 Studio Telemetry Key Readings */}
           <dl className="font-mono-tabular mt-5 grid grid-cols-2 gap-4 border-y border-[var(--border-hairline)] py-4 text-xs">
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 {t.explorer.filterQuadrant}
               </dt>
               <dd className="mt-0.5 text-sm text-[var(--accent-vermilion)]">
@@ -116,7 +116,7 @@ export function DossierPulseEvolution({
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 {locale === 'es' ? 'Pulso medio' : 'Mean pulse'}
               </dt>
               <dd className="mt-0.5 text-sm text-[var(--ink-primary)]">
@@ -124,7 +124,7 @@ export function DossierPulseEvolution({
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 {t.explorer.featureLabels.loudness}
               </dt>
               <dd className="mt-0.5 text-sm text-[var(--ink-primary)]">
@@ -132,7 +132,7 @@ export function DossierPulseEvolution({
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                 {t.explorer.filterKeyMode}
               </dt>
               <dd className="mt-0.5 truncate text-sm text-[var(--accent-brass)]">
@@ -181,7 +181,7 @@ export function DossierPulseEvolution({
                   >
                     {topArtist.name}
                   </button>{' '}
-                  <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                  <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                     ({t.chapter1.tracksUnit(topArtist.trackCount)})
                   </span>
                 </span>
@@ -435,7 +435,7 @@ export function DossierPulseEvolution({
               ) : null}
 
               {!analysis.likedSongs ? (
-                <p className="mt-3 text-xs text-[var(--ink-muted)]">{t.chapter4.decadesAside}</p>
+                <p className="mt-3 text-xs text-[var(--ink-secondary)]">{t.chapter4.decadesAside}</p>
               ) : null}
             </>
           )}
@@ -463,7 +463,7 @@ export function DossierPulseEvolution({
             {the_evolution.deltas?.tempoMeanDelta !== null &&
             the_evolution.deltas?.tempoMeanDelta !== undefined &&
             Math.abs(the_evolution.deltas.tempoMeanDelta) >= 4 ? (
-              <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                 {locale === 'es' ? 'Pulso:' : 'Pulse:'}{' '}
                 {formatDecimal(Math.abs(the_evolution.deltas.tempoMeanDelta), locale, 0)} BPM{' '}
                 {the_evolution.deltas.tempoMeanDelta > 0 ? '↑' : '↓'}

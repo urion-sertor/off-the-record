@@ -1,31 +1,20 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import {
-  AI_PROVIDER_CATALOG,
-  computeLibraryFingerprint,
-  type AiClientError,
-  type AiProviderId,
-  type AiStoryNarrative,
-} from '../core/ai';
-import type { ExplorerNavigationPreset } from '../core/explorer';
-import {
-  reassignDatasetRole,
-  type DatasetRole,
-  type ParseError,
-  type ParsedDataset,
-} from '../core/parser';
+import { AI_PROVIDER_CATALOG } from '../core/ai/providers';
+import { computeLibraryFingerprint } from '../core/ai/promptBuilder';
+import type { AiClientError, AiProviderId, AiStoryNarrative } from '../core/ai/types';
+import type { ExplorerNavigationPreset } from '../core/explorer/types';
+import { reassignDatasetRole } from '../core/parser/datasetRole';
+import type { DatasetRole, ParseError, ParsedDataset } from '../core/parser/types';
 import { analyzeLibrary } from '../core/stats';
 import { OFF_THE_RECORD_STORY, resolveStoryAnalysis, type Locale } from '../core/stories';
 import {
   clearStoredByokSettings,
-  generateStoryNarrative,
   isByokConfigReady,
   loadStoredByokSettings,
   saveStoredByokSettings,
   type StoredByokSettings,
-} from '../services/ai';
-import { loadDemoDatasets, loadLocalCsvFiles } from '../services/csvLoader';
-import { ByokModal } from './byok/ByokModal';
+} from '../services/ai/keyStorage';
 import {
   HeaderBar,
   type AppView,
@@ -37,6 +26,7 @@ import { LandingView } from './landing/LandingView';
 import type { AiStaleContext, StoryPresentationMode } from './story/StoryView';
 import type { ExplorerPresetRequest } from './explorer/ExplorerView';
 
+const ByokModal = lazy(() => import('./byok/ByokModal'));
 const StoryView = lazy(() => import('./story/StoryView'));
 const ExplorerView = lazy(() => import('./explorer/ExplorerView'));
 const ShareCardsView = lazy(() => import('./cards/ShareCardsView'));
@@ -104,13 +94,20 @@ export function App() {
     };
   }, []);
 
-  // Keep <html lang> and document title aligned with active locale
+  // Keep <html lang>, document title, and meta description aligned with active locale
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title =
       locale === 'es'
         ? 'Off The Record — Tu historia musical sin filtros'
         : 'Off The Record — Your unfiltered music story';
+    const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.content =
+        locale === 'es'
+          ? 'Storytelling musical, ADN acústico y narrativa editorial BYOK 100 % en tu navegador a partir de tus CSV de Exportify. Tus datos nunca salen de tu dispositivo.'
+          : '100% client-side musical storytelling, acoustic DNA analysis, and optional BYOK editorial narratives from Exportify CSVs. Your files never leave your device.';
+    }
   }, [locale]);
 
   const analysisResult = useMemo(
@@ -239,6 +236,7 @@ export function App() {
     setAiError(null);
 
     try {
+      const { generateStoryNarrative } = await import('../services/ai/client');
       const result = await generateStoryNarrative({
         config: activeConfig,
         analysis,
@@ -308,6 +306,7 @@ export function App() {
     setLoadingKind('demo');
     setErrors([]);
     try {
+      const { loadDemoDatasets } = await import('../services/csvLoader');
       const results = await loadDemoDatasets();
       const loaded: ParsedDataset[] = [];
       const failed: ParseError[] = [];
@@ -356,6 +355,7 @@ export function App() {
       slotRole === 'primary' && files.length > 1 ? 'auto' : slotRole;
 
     try {
+      const { loadLocalCsvFiles } = await import('../services/csvLoader');
       const occupiedRoles =
         slotRole === 'primary'
           ? datasets.filter((item) => item.role !== 'primary').map((item) => item.role)
@@ -556,16 +556,18 @@ export function App() {
       )}
 
       {isByokModalOpen ? (
-        <ByokModal
-          isOpen={isByokModalOpen}
-          locale={locale}
-          initialSettings={byokSettings}
-          analysis={analysis}
-          canGenerateNow={analysis !== null && hasPrimaryLoaded}
-          onClose={() => setIsByokModalOpen(false)}
-          onSaveSettings={handleSaveByokSettings}
-          onClearSettings={handleClearByokSettings}
-        />
+        <Suspense fallback={null}>
+          <ByokModal
+            isOpen={isByokModalOpen}
+            locale={locale}
+            initialSettings={byokSettings}
+            analysis={analysis}
+            canGenerateNow={analysis !== null && hasPrimaryLoaded}
+            onClose={() => setIsByokModalOpen(false)}
+            onSaveSettings={handleSaveByokSettings}
+            onClearSettings={handleClearByokSettings}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

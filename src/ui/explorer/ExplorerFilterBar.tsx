@@ -170,7 +170,7 @@ export function ExplorerFilterBar({
               onChange={(event) => onUpdateFilters({ searchQuery: event.target.value })}
               placeholder={t.explorer.searchPlaceholder}
               aria-label={t.explorer.searchPlaceholder}
-              className="h-9 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] pl-9 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-vermilion)]/70 focus:outline-none"
+              className="h-9 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] pl-9 pr-8 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:border-[var(--accent-vermilion)]/70"
             />
             {filters.searchQuery.length > 0 ? (
               <button
@@ -375,7 +375,7 @@ export function ExplorerFilterBar({
                 onChange={(event) =>
                   onUpdateFilters({ bpmMin: parseNullableNumber(event.target.value) })
                 }
-                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
               />
               <input
                 type="number"
@@ -388,7 +388,7 @@ export function ExplorerFilterBar({
                 onChange={(event) =>
                   onUpdateFilters({ bpmMax: parseNullableNumber(event.target.value) })
                 }
-                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
               />
             </div>
           </div>
@@ -406,7 +406,7 @@ export function ExplorerFilterBar({
                 className={`font-mono-tabular cursor-pointer px-1.5 text-[10px] uppercase tracking-wider transition-colors ${
                   filters.explicitOnly
                     ? 'bg-[var(--accent-vermilion)] text-[var(--bg-canvas)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 E
@@ -424,7 +424,7 @@ export function ExplorerFilterBar({
                 onChange={(event) =>
                   onUpdateFilters({ popularityMin: parseNullableNumber(event.target.value) })
                 }
-                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
               />
               <input
                 type="number"
@@ -437,7 +437,7 @@ export function ExplorerFilterBar({
                 onChange={(event) =>
                   onUpdateFilters({ popularityMax: parseNullableNumber(event.target.value) })
                 }
-                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
+                className="font-mono-tabular h-8 w-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
               />
             </div>
           </div>

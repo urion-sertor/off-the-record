@@ -186,7 +186,7 @@ export function ExplorerTracksTable({
             {/* Studio Scalar Readings */}
             <dl className="font-mono-tabular mt-4 grid grid-cols-2 gap-3 border-t border-[var(--border-hairline)] pt-3 text-xs sm:grid-cols-4">
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                   Tempo
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -196,7 +196,7 @@ export function ExplorerTracksTable({
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                   {t.explorer.featureLabels.loudness}
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -204,7 +204,7 @@ export function ExplorerTracksTable({
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                   {t.explorer.filterKeyMode}
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -212,7 +212,7 @@ export function ExplorerTracksTable({
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                   {t.explorer.featureLabels.timeSignature}
                 </dt>
                 <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -231,7 +231,7 @@ export function ExplorerTracksTable({
 
               <dl className="mt-2.5 space-y-1.5 text-xs">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[var(--ink-muted)]">{t.explorer.sheetAlbum}</dt>
+                  <dt className="text-[var(--ink-secondary)]">{t.explorer.sheetAlbum}</dt>
                   <dd className="min-w-0 truncate text-right text-[var(--ink-primary)]">
                     {track.albumName ? (
                       <button
@@ -250,7 +250,7 @@ export function ExplorerTracksTable({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[var(--ink-muted)]">{t.explorer.sheetRelease}</dt>
+                  <dt className="text-[var(--ink-secondary)]">{t.explorer.sheetRelease}</dt>
                   <dd className="font-mono-tabular text-[var(--ink-primary)]">
                     {track.releaseDateRaw || '—'}
                     {decade !== null ? (
@@ -265,14 +265,14 @@ export function ExplorerTracksTable({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-[var(--ink-muted)]">{t.explorer.sheetAddedAt}</dt>
+                  <dt className="text-[var(--ink-secondary)]">{t.explorer.sheetAddedAt}</dt>
                   <dd className="font-mono-tabular text-[var(--ink-secondary)]">
                     {track.addedAt ? track.addedAt.slice(0, 10) : t.explorer.sheetAddedAtUnknown}
                   </dd>
                 </div>
                 {track.recordLabel ? (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[var(--ink-muted)]">{t.explorer.sheetLabel}</dt>
+                    <dt className="text-[var(--ink-secondary)]">{t.explorer.sheetLabel}</dt>
                     <dd className="min-w-0 truncate text-right text-[var(--ink-secondary)]">
                       {track.recordLabel}
                     </dd>
@@ -283,7 +283,7 @@ export function ExplorerTracksTable({
 
             {/* Clickable Artists & Genres Drill-down */}
             <div>
-              <p className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+              <p className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                 {t.explorer.sheetFilterByArtistGenre}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -313,7 +313,7 @@ export function ExplorerTracksTable({
             {/* Datasets Presence */}
             {row.datasetRoles.length > 0 ? (
               <div>
-                <p className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                <p className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                   {t.explorer.sheetPresentIn}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -423,7 +423,7 @@ export function ExplorerTracksTable({
                     setExpandedUri(isExpanded ? null : track.trackUri);
                   }
                 }}
-                className={`block w-full cursor-pointer px-1 py-3.5 text-left transition-colors ${
+                className={`block w-full cursor-pointer px-2.5 py-3.5 text-left transition-colors ${
                   isExpanded ? 'bg-[var(--bg-surface)]/75' : 'hover:bg-[var(--bg-surface)]/40'
                 }`}
               >
@@ -460,7 +460,7 @@ export function ExplorerTracksTable({
                         </>
                       ) : null}
                       {track.releaseYear ? (
-                        <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-muted)]">
+                        <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-secondary)]">
                           · {track.releaseYear}
                         </span>
                       ) : null}
@@ -508,7 +508,7 @@ export function ExplorerTracksTable({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[var(--border-hairline)] font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-              <th scope="col" className="py-3 pr-3 font-medium">
+              <th scope="col" className="py-3 pl-3 pr-3 font-medium">
                 <button
                   type="button"
                   onClick={() => toggleSort('trackName')}
@@ -588,7 +588,7 @@ export function ExplorerTracksTable({
                   {renderSortIcon('durationMs')}
                 </button>
               </th>
-              <th scope="col" className="w-8 py-3" />
+              <th scope="col" className="w-10 py-3 pr-3" />
             </tr>
           </thead>
 
@@ -614,7 +614,7 @@ export function ExplorerTracksTable({
                         : 'hover:bg-[var(--bg-elevated)]/65'
                     }`}
                   >
-                    <td className="max-w-[340px] py-3 pr-3">
+                    <td className="max-w-[340px] py-3 pl-3 pr-3">
                       <p className="truncate font-medium text-[var(--ink-primary)]">
                         {track.trackName}
                         {track.explicit ? (
@@ -639,7 +639,7 @@ export function ExplorerTracksTable({
                                 event.stopPropagation();
                                 onOpenAlbum(buildAlbumKey(track.albumName, track.releaseDateRaw));
                               }}
-                              className="min-w-0 flex-1 cursor-pointer truncate text-left text-[var(--ink-muted)] underline-offset-2 transition-colors hover:text-[var(--accent-vermilion)] hover:underline"
+                              className="min-w-0 flex-1 cursor-pointer truncate text-left text-[var(--ink-secondary)] underline decoration-[var(--border-hairline)] underline-offset-2 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
                             >
                               {track.albumName}
                             </button>
@@ -676,7 +676,7 @@ export function ExplorerTracksTable({
                           {track.popularity}
                         </span>
                       ) : (
-                        <span className="text-[var(--ink-muted)]">—</span>
+                        <span className="text-[var(--ink-secondary)]">—</span>
                       )}
                     </td>
 
@@ -696,7 +696,7 @@ export function ExplorerTracksTable({
                       {formatTrackDurationClock(track.durationMs)}
                     </td>
 
-                    <td className="py-3 pl-2 text-right text-[var(--ink-muted)]">
+                    <td className="py-3 pl-2 pr-3 text-right text-[var(--ink-muted)]">
                       {isExpanded ? (
                         <ChevronUp
                           className="ml-auto h-3.5 w-3.5 text-[var(--accent-vermilion)]"

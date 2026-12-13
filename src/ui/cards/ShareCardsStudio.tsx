@@ -14,6 +14,7 @@ import type { AiStoryNarrative } from '../../core/ai';
 import { extractQuadrantPoints, resolveTracksForRole, type LibraryAnalysis } from '../../core/stats';
 import type { Locale, StoryExecution } from '../../core/stories';
 import { exportCardElementAsPng, SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '../../services/pngExport';
+import { useDialogA11y } from '../components/useDialogA11y';
 import { UI_MESSAGES } from '../i18n/messages';
 import { ArchiveCardTemplate } from './ArchiveCardTemplate';
 import { ContrastCardTemplate } from './ContrastCardTemplate';
@@ -118,6 +119,10 @@ export function ShareCardsStudio({
 
   const exportStageRef = useRef<HTMLDivElement | null>(null);
   const exportResolverRef = useRef<((node: HTMLElement) => void) | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+
+  const closeLightbox = useCallback(() => setInspectedCardId(null), []);
+  useDialogA11y(inspectedCardId !== null, lightboxRef, closeLightbox);
 
   const spotlightTracks = useMemo(
     () => resolveTracksForRole(analysis, story.byId.sonic_dna.sourceRole, story.byId.sonic_dna.profile.datasetId),
@@ -128,24 +133,6 @@ export function ShareCardsStudio({
     () => extractQuadrantPoints(spotlightTracks, 320).points,
     [spotlightTracks],
   );
-
-  // Close lightbox with Escape and lock background scroll while open
-  useEffect(() => {
-    if (!inspectedCardId) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setInspectedCardId(null);
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [inspectedCardId]);
 
   // Notify pending export promise once the off-screen 1080x1920 node has mounted for exportTargetId
   useEffect(() => {
@@ -453,8 +440,10 @@ export function ShareCardsStudio({
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 backdrop-blur-xs sm:p-4"
             >
               <div
+                ref={lightboxRef}
+                tabIndex={-1}
                 onClick={(event) => event.stopPropagation()}
-                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5 sm:p-4"
+                className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5 focus:outline-none sm:p-4"
               >
                 <div className="mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
                   <div className="flex min-w-0 items-baseline gap-2">

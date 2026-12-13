@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Disc3, Filter, Info, ListMusic, X } from 'lucide-react';
 import type { ExplorerAlbumDetail } from '../../core/explorer';
@@ -12,6 +12,7 @@ import {
   formatInteger,
   formatPercent,
 } from '../i18n/formatters';
+import { useDialogA11y } from '../components/useDialogA11y';
 import { UI_MESSAGES } from '../i18n/messages';
 
 interface AlbumDetailDrawerProps {
@@ -53,22 +54,9 @@ export function AlbumDetailDrawer({
 }: AlbumDetailDrawerProps) {
   const t = UI_MESSAGES[locale];
   const prefersReducedMotion = useReducedMotion();
+  const drawerRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!detail) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    }
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [detail, onClose]);
+  useDialogA11y(detail !== null, drawerRef, onClose);
 
   return (
     <AnimatePresence>
@@ -92,11 +80,13 @@ export function AlbumDetailDrawer({
 
           {/* Slide-over Editorial Panel */}
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
             initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
             transition={{ duration: prefersReducedMotion ? 0.08 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-dvh w-full max-w-xl flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
+            className="relative z-10 flex h-dvh w-full max-w-xl flex-col border-l border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] focus:outline-none"
           >
             {/* Sticky Top Bar */}
             <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 px-5 py-3.5 backdrop-blur-sm sm:px-6">
@@ -170,7 +160,7 @@ export function AlbumDetailDrawer({
                     <span className="font-mono-tabular text-xs">· {detail.releaseDateRaw}</span>
                   ) : null}
                   {detail.recordLabel ? (
-                    <span className="truncate text-xs text-[var(--ink-muted)]">
+                    <span className="truncate text-xs text-[var(--ink-secondary)]">
                       · {detail.recordLabel}
                     </span>
                   ) : null}
@@ -231,7 +221,7 @@ export function AlbumDetailDrawer({
                 {/* 4 Studio Key Readings */}
                 <dl className="font-mono-tabular mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 border-b border-[var(--border-hairline)] pb-4 text-xs sm:grid-cols-4">
                   <div>
-                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                       {t.explorer.filterQuadrant}
                     </dt>
                     <dd className="mt-0.5 text-[var(--accent-vermilion)]">
@@ -241,7 +231,7 @@ export function AlbumDetailDrawer({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                       BPM
                     </dt>
                     <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -249,7 +239,7 @@ export function AlbumDetailDrawer({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                       {t.explorer.featureLabels.loudness}
                     </dt>
                     <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -257,7 +247,7 @@ export function AlbumDetailDrawer({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    <dt className="text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">
                       {t.explorer.colPopularity}
                     </dt>
                     <dd className="mt-0.5 text-[var(--ink-primary)]">
@@ -334,7 +324,7 @@ export function AlbumDetailDrawer({
                   <h3 className="font-mono-tabular text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
                     {t.explorer.albumDrawerTracklistTitle}
                   </h3>
-                  <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                  <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                     {formatInteger(detail.trackCount, locale)} {t.explorer.tracksCountSuffix}
                   </span>
                 </div>
@@ -378,7 +368,7 @@ export function AlbumDetailDrawer({
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                            <span className="font-mono-tabular w-5 shrink-0 text-[11px] text-[var(--ink-muted)]">
+                            <span className="font-mono-tabular w-5 shrink-0 text-[11px] text-[var(--ink-secondary)]">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <div className="min-w-0 flex-1">
@@ -408,7 +398,7 @@ export function AlbumDetailDrawer({
                           </span>
                         </div>
 
-                        <div className="font-mono-tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-7 text-[11px] text-[var(--ink-muted)]">
+                        <div className="font-mono-tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-7 text-[11px] text-[var(--ink-secondary)]">
                           <span>
                             {t.explorer.colPopularity}{' '}
                             <strong className="font-normal text-[var(--ink-primary)]">

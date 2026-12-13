@@ -73,23 +73,34 @@ export function HeaderBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-8">
-        <button
-          type="button"
-          onClick={isInWorkspace ? onOpenLanding : undefined}
-          className={`flex min-w-0 items-center gap-2 text-left sm:gap-2.5 ${
-            isInWorkspace ? 'cursor-pointer transition-opacity hover:opacity-80' : 'cursor-default'
-          }`}
-        >
-          <Disc3
-            className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-          <span className="font-mono-tabular truncate text-[11px] font-medium tracking-[0.12em] text-[var(--ink-primary)] sm:text-xs sm:tracking-[0.18em]">
-            {t.meta.brand}
-          </span>
-        </button>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-8">
+        {isInWorkspace ? (
+          <button
+            type="button"
+            onClick={onOpenLanding}
+            className="flex min-w-0 cursor-pointer items-center gap-1.5 text-left transition-opacity hover:opacity-80 sm:gap-2.5"
+          >
+            <Disc3
+              className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span className="font-mono-tabular whitespace-nowrap text-[10.5px] font-medium tracking-[0.06em] text-[var(--ink-primary)] sm:text-xs sm:tracking-[0.18em]">
+              {t.meta.brand}
+            </span>
+          </button>
+        ) : (
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <Disc3
+              className="h-4 w-4 shrink-0 text-[var(--accent-vermilion)]"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span className="font-mono-tabular whitespace-nowrap text-[10.5px] font-medium tracking-[0.06em] text-[var(--ink-primary)] sm:text-xs sm:tracking-[0.18em]">
+              {t.meta.brand}
+            </span>
+          </div>
+        )}
 
         {/* Desktop Primary View Switcher: Story | Explorer | Cards */}
         {isInWorkspace ? (
@@ -126,13 +137,13 @@ export function HeaderBar({
           </nav>
         ) : null}
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenByokModal}
             aria-label={t.byok.headerAria}
             title={byokLabel}
-            className={`inline-flex cursor-pointer items-center gap-1.5 border px-2 py-1.5 text-xs transition-colors sm:px-2.5 ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 border px-1.5 py-1.5 text-xs transition-colors sm:px-2.5 ${
               byokStatus === 'active'
                 ? 'border-[var(--accent-vermilion)]/60 bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
                 : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--ink-secondary)]/60 hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]'
@@ -165,7 +176,7 @@ export function HeaderBar({
             <button
               type="button"
               onClick={onOpenLanding}
-              className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-secondary)]/60 hover:bg-[var(--bg-elevated)] sm:px-2.5"
+              className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1.5 text-xs text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-secondary)]/60 hover:bg-[var(--bg-elevated)] sm:gap-1.5 sm:px-2.5"
             >
               <FolderInput className="h-3.5 w-3.5 text-[var(--accent-brass)]" strokeWidth={1.5} />
               <span className="hidden sm:inline">{t.nav.editFiles}</span>
@@ -188,7 +199,7 @@ export function HeaderBar({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onLocaleChange(lang)}
-                  className={`font-mono-tabular cursor-pointer px-2.5 py-1.5 text-[11px] uppercase tracking-wider transition-colors ${
+                  className={`font-mono-tabular cursor-pointer px-2 py-1.5 text-[11px] uppercase tracking-wider transition-colors sm:px-2.5 ${
                     active
                       ? 'bg-[var(--bg-elevated)] text-[var(--ink-primary)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -266,7 +277,7 @@ export function HeaderBar({
                   >
                     <span
                       className={`font-mono-tabular text-[10px] ${
-                        isActive ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-muted)]'
+                        isActive ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-secondary)]'
                       }`}
                     >
                       {section.code}

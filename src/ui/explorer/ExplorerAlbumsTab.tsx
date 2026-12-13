@@ -136,7 +136,7 @@ export function ExplorerAlbumsTab({
                 <span>{item.label}</span>
                 <span
                   className={`font-mono-tabular text-[11px] ${
-                    active ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-muted)]'
+                    active ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-secondary)]'
                   }`}
                 >
                   {formatInteger(item.count, locale)}
@@ -249,7 +249,7 @@ export function ExplorerAlbumsTab({
                   >
                     {/* Left: Album Identity */}
                     <div className="flex min-w-0 flex-1 items-start gap-3">
-                      <span className="font-mono-tabular w-7 shrink-0 pt-0.5 text-[11px] text-[var(--ink-muted)]">
+                      <span className="font-mono-tabular w-7 shrink-0 pt-0.5 text-[11px] text-[var(--ink-secondary)]">
                         {String(rankNumber).padStart(2, '0')}
                       </span>
 
@@ -289,12 +289,12 @@ export function ExplorerAlbumsTab({
                             {album.primaryArtist || (locale === 'es' ? 'Artista desconocido' : 'Unknown artist')}
                           </button>
                           {album.releaseYear !== null ? (
-                            <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                            <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                               · {album.releaseYear}
                             </span>
                           ) : null}
                           {album.genres.length > 0 ? (
-                            <span className="hidden truncate capitalize text-[11px] text-[var(--ink-muted)] sm:inline">
+                            <span className="hidden truncate capitalize text-[11px] text-[var(--ink-secondary)] sm:inline">
                               · {album.genres.slice(0, 2).join(', ')}
                             </span>
                           ) : null}
@@ -322,7 +322,7 @@ export function ExplorerAlbumsTab({
                         {album.means.popularity !== null ? (
                           <span>
                             {Math.round(album.means.popularity)}
-                            <span className="text-[var(--ink-muted)]">/100</span>
+                            <span className="text-[var(--ink-secondary)]">/100</span>
                           </span>
                         ) : null}
                       </div>
@@ -332,7 +332,7 @@ export function ExplorerAlbumsTab({
                           {t.chapter1.albumCutsUnit(album.trackCount)}
                         </span>
                         {album.totalDurationMs > 0 ? (
-                          <span className="hidden text-[11px] text-[var(--ink-muted)] sm:inline">
+                          <span className="hidden text-[11px] text-[var(--ink-secondary)] sm:inline">
                             · {formatDurationReadable(album.totalDurationMs, locale)}
                           </span>
                         ) : null}

@@ -918,25 +918,25 @@ export function ExplorerQuadrantPanel({
 
                 <dl className="font-mono-tabular mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[11px]">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">Valence</dt>
+                    <dt className="text-[var(--ink-secondary)]">Valence</dt>
                     <dd className="text-[var(--ink-primary)]">
                       {formatPercent(activeArtist.valence, locale)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">Energy</dt>
+                    <dt className="text-[var(--ink-secondary)]">Energy</dt>
                     <dd className="text-[var(--ink-primary)]">
                       {formatPercent(activeArtist.energy, locale)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">BPM</dt>
+                    <dt className="text-[var(--ink-secondary)]">BPM</dt>
                     <dd className="text-[var(--ink-primary)]">
                       {formatBpm(activeArtist.meanTempo, locale)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">{t.explorer.colPopularity}</dt>
+                    <dt className="text-[var(--ink-secondary)]">{t.explorer.colPopularity}</dt>
                     <dd className="text-[var(--ink-primary)]">
                       {activeArtist.meanPopularity !== null
                         ? `${Math.round(activeArtist.meanPopularity)}/100`
@@ -947,7 +947,7 @@ export function ExplorerQuadrantPanel({
 
                 {activeArtist.topTrackName ? (
                   <p className="mt-2.5 truncate border-t border-[var(--border-hairline)] pt-2 text-[11px] text-[var(--ink-secondary)]">
-                    <span className="font-mono-tabular uppercase tracking-wider text-[var(--ink-muted)]">
+                    <span className="font-mono-tabular uppercase tracking-wider text-[var(--ink-secondary)]">
                       {t.explorer.quadrantArtistTopTrackLabel}:{' '}
                     </span>
                     <span className="text-[var(--ink-primary)]">{activeArtist.topTrackName}</span>
@@ -984,25 +984,25 @@ export function ExplorerQuadrantPanel({
 
               <dl className="font-mono-tabular mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[11px]">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[var(--ink-muted)]">Valence</dt>
+                  <dt className="text-[var(--ink-secondary)]">Valence</dt>
                   <dd className="text-[var(--ink-primary)]">
                     {formatPercent(activePoint.valence, locale)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[var(--ink-muted)]">Energy</dt>
+                  <dt className="text-[var(--ink-secondary)]">Energy</dt>
                   <dd className="text-[var(--ink-primary)]">
                     {formatPercent(activePoint.energy, locale)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[var(--ink-muted)]">BPM</dt>
+                  <dt className="text-[var(--ink-secondary)]">BPM</dt>
                   <dd className="text-[var(--ink-primary)]">
                     {formatBpm(activePoint.tempo, locale)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[var(--ink-muted)]">{t.explorer.colPopularity}</dt>
+                  <dt className="text-[var(--ink-secondary)]">{t.explorer.colPopularity}</dt>
                   <dd className="text-[var(--ink-primary)]">
                     {activePoint.popularity !== null ? `${activePoint.popularity}/100` : '—'}
                   </dd>

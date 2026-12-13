@@ -361,7 +361,7 @@ export function Scene00Cover({
                     <p className="text-[var(--ink-secondary)]">{aiError.hint[locale]}</p>
                   ) : null}
                   {aiError.detail ? (
-                    <p className="font-mono-tabular break-words text-[11px] text-[var(--ink-muted)]">
+                    <p className="font-mono-tabular break-words text-[11px] text-[var(--ink-secondary)]">
                       {aiError.detail}
                     </p>
                   ) : null}
@@ -430,7 +430,7 @@ export function Scene00Cover({
           <span>{t.story.backToDossierCta}</span>
         </button>
 
-        <span className="font-mono-tabular hidden text-[11px] text-[var(--ink-muted)] md:inline">
+        <span className="font-mono-tabular hidden text-[11px] text-[var(--ink-secondary)] md:inline">
           {locale === 'es'
             ? 'Usa ← → o 1–5 para navegar'
             : 'Use ← → or 1–5 to step through'}

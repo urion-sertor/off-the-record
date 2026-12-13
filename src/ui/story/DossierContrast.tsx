@@ -130,7 +130,7 @@ export function DossierContrast({
                   {formatArtistsList(topUnderground.artists, locale)}
                 </button>
                 {topUnderground.releaseYear ? (
-                  <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
+                  <span className="font-mono-tabular text-xs text-[var(--ink-secondary)]">
                     · {topUnderground.releaseYear}
                   </span>
                 ) : null}
@@ -199,7 +199,7 @@ export function DossierContrast({
                   {formatArtistsList(topMainstream.artists, locale)}
                 </button>
                 {topMainstream.releaseYear ? (
-                  <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
+                  <span className="font-mono-tabular text-xs text-[var(--ink-secondary)]">
                     · {topMainstream.releaseYear}
                   </span>
                 ) : null}

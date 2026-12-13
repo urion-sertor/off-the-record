@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -6,25 +6,26 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
+  Info,
   KeyRound,
   ShieldCheck,
   Trash2,
   X,
 } from 'lucide-react';
+import { inspectSummaryPayloadPrivacy } from '../../core/ai/privacyGuard';
 import {
   AI_PROVIDER_CATALOG,
   AI_PROVIDER_ORDER,
   createDefaultProviderConfig,
-  inspectSummaryPayloadPrivacy,
   normalizeBaseUrl,
   OPENAI_COMPATIBLE_PRESETS,
   requiresApiKey,
-  type AiProviderId,
-  type OpenAiCompatiblePresetId,
-} from '../../core/ai';
+} from '../../core/ai/providers';
+import type { AiProviderId, OpenAiCompatiblePresetId } from '../../core/ai/types';
 import type { LibraryAnalysis } from '../../core/stats';
 import { buildSummaryPayload, type Locale } from '../../core/stories';
 import type { StoredByokSettings } from '../../services/ai';
+import { useDialogA11y } from '../components/useDialogA11y';
 import { UI_MESSAGES } from '../i18n/messages';
 
 interface ByokModalProps {
@@ -70,18 +71,9 @@ export function ByokModal({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [clearedNotice, setClearedNotice] = useState(false);
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  // Close on Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  useDialogA11y(isOpen, dialogRef, onClose);
 
   const privacyInspection = useMemo(() => {
     if (!isOpen || !isInspectorOpen || !analysis) return null;
@@ -204,10 +196,12 @@ export function ByokModal({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="byok-modal-title"
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] focus:outline-none"
       >
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] px-5 py-4 sm:px-7 sm:py-5">
@@ -314,8 +308,18 @@ export function ByokModal({
                   placeholder={t.byok.baseUrlPlaceholder}
                   spellCheck={false}
                   autoComplete="off"
-                  className="font-mono-tabular mt-2 w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-vermilion)] focus:outline-none"
+                  className="font-mono-tabular mt-2 w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:border-[var(--accent-vermilion)]"
                 />
+                {draft.compatiblePreset === 'custom' ? (
+                  <p className="mt-2.5 flex items-start gap-2 border-l-2 border-[var(--state-warn)] bg-[var(--bg-canvas)] px-3 py-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                    <Info
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--state-warn)]"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    <span>{t.byok.customCspNotice}</span>
+                  </p>
+                ) : null}
               </div>
             </div>
           ) : null}
@@ -371,7 +375,7 @@ export function ByokModal({
                 placeholder={t.byok.modelInputPlaceholder}
                 spellCheck={false}
                 autoComplete="off"
-                className="font-mono-tabular mt-2 w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-vermilion)] focus:outline-none"
+                className="font-mono-tabular mt-2 w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:border-[var(--accent-vermilion)]"
               />
             </div>
           </div>
@@ -422,7 +426,7 @@ export function ByokModal({
                 placeholder={activeCatalog.keyPlaceholder}
                 spellCheck={false}
                 autoComplete="off"
-                className="font-mono-tabular w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-2 pl-9 pr-10 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-vermilion)] focus:outline-none"
+                className="font-mono-tabular w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-2 pl-9 pr-10 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:border-[var(--accent-vermilion)]"
               />
               <button
                 type="button"
@@ -570,3 +574,5 @@ export function ByokModal({
     </div>
   );
 }
+
+export default ByokModal;

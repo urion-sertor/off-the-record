@@ -157,7 +157,7 @@ export function ArchiveCardTemplate({
                       style={{
                         fontFamily: CARD_FONTS.mono,
                         fontSize: '21px',
-                        color: isFirst ? CARD_COLORS.vermilion : CARD_COLORS.inkMuted,
+                        color: isFirst ? CARD_COLORS.vermilion : CARD_COLORS.inkSecondary,
                         flexShrink: 0,
                       }}
                     >
@@ -245,7 +245,7 @@ export function ArchiveCardTemplate({
               style={{
                 fontFamily: CARD_FONTS.mono,
                 fontSize: '16px',
-                color: CARD_COLORS.inkMuted,
+                color: CARD_COLORS.inkSecondary,
               }}
             >
               {locale === 'es'

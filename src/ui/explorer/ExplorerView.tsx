@@ -429,11 +429,11 @@ export function ExplorerView({
         onResetFilters={resetFilters}
       />
 
-      {/* Explorer Sub-View Tabs (Tracks | Albums | Acoustic Lab | Rankings) */}
+      {/* Explorer Sub-View Tabs (2×2 clean grid on <640px mobile, single horizontal bar on sm+) */}
       <div
         role="tablist"
         aria-label={t.explorer.tabsAria}
-        className="mt-6 flex items-center gap-1 overflow-x-auto border-b border-[var(--border-hairline)]"
+        className="mt-6 grid grid-cols-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)]/45 sm:flex sm:items-center sm:gap-1 sm:border-0 sm:border-b sm:bg-transparent"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -445,21 +445,23 @@ export function ExplorerView({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-2.5 text-xs font-medium transition-colors sm:px-4 ${
+              className={`relative inline-flex min-w-0 cursor-pointer items-center justify-between gap-1.5 border-b border-r border-[var(--border-hairline)] px-3 py-2.5 text-xs font-medium transition-colors last:border-r-0 [&:nth-child(2n)]:border-r-0 [&:nth-child(n+3)]:border-b-0 sm:shrink-0 sm:justify-start sm:gap-2 sm:border-0 sm:px-4 ${
                 isActive
-                  ? 'text-[var(--ink-primary)]'
+                  ? 'bg-[var(--bg-elevated)]/70 text-[var(--ink-primary)] sm:bg-transparent'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              <Icon
-                className={`h-3.5 w-3.5 ${
-                  isActive ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-muted)]'
-                }`}
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span>{tab.label}</span>
-              <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 sm:gap-2">
+                <Icon
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    isActive ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-muted)]'
+                  }`}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{tab.label}</span>
+              </span>
+              <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-secondary)]">
                 {tab.badge}
               </span>
               {isActive ? (

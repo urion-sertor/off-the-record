@@ -151,7 +151,7 @@ export function ContrastCardTemplate({
                 margin: '12px 0 0 0',
                 fontFamily: CARD_FONTS.mono,
                 fontSize: '16px',
-                color: CARD_COLORS.inkMuted,
+                color: CARD_COLORS.inkSecondary,
               }}
             >
               {locale === 'es'
@@ -201,7 +201,7 @@ export function ContrastCardTemplate({
               }}
             >
               {underground ? `${formatInteger(underground.value, locale)}` : '—'}
-              <span style={{ fontSize: '24px', color: CARD_COLORS.inkMuted }}>/100</span>
+              <span style={{ fontSize: '24px', color: CARD_COLORS.inkSecondary }}>/100</span>
             </span>
           </div>
 
@@ -322,7 +322,7 @@ export function ContrastCardTemplate({
               }}
             >
               {mainstream ? `${formatInteger(mainstream.value, locale)}` : '—'}
-              <span style={{ fontSize: '24px', color: CARD_COLORS.inkMuted }}>/100</span>
+              <span style={{ fontSize: '24px', color: CARD_COLORS.inkSecondary }}>/100</span>
             </span>
           </div>
 

@@ -3,10 +3,12 @@ import {
   isLocalOllamaEndpoint,
   normalizeBaseUrl,
   requiresApiKey,
-  type AiProviderConfig,
-  type AiProviderId,
-  type OpenAiCompatiblePresetId,
-} from '../../core/ai';
+} from '../../core/ai/providers';
+import type {
+  AiProviderConfig,
+  AiProviderId,
+  OpenAiCompatiblePresetId,
+} from '../../core/ai/types';
 
 export const BYOK_STORAGE_KEY = 'off-the-record:byok:v1';
 

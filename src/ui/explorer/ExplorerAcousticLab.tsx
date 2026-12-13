@@ -168,7 +168,7 @@ export function ExplorerAcousticLab({
               {t.explorer.labQuadrantTitle}
             </h2>
           </div>
-          <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+          <p className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
             {t.explorer.drillDownHint}
           </p>
         </div>
@@ -500,7 +500,7 @@ export function ExplorerAcousticLab({
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#666057', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    tick={{ fill: '#9C9488', fontSize: 10, fontFamily: 'var(--font-mono)' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -562,7 +562,7 @@ export function ExplorerAcousticLab({
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#666057', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    tick={{ fill: '#9C9488', fontSize: 10, fontFamily: 'var(--font-mono)' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -676,7 +676,7 @@ export function ExplorerAcousticLab({
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: '#666057', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                tick={{ fill: '#9C9488', fontSize: 10, fontFamily: 'var(--font-mono)' }}
                 axisLine={false}
                 tickLine={false}
               />

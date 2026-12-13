@@ -263,7 +263,7 @@ export function VerdictCardTemplate({
               fontFamily: CARD_FONTS.mono,
               fontSize: '17px',
               letterSpacing: '0.16em',
-              color: CARD_COLORS.inkMuted,
+              color: CARD_COLORS.inkSecondary,
             }}
           >
             {locale === 'es' ? 'PISTAS ÚNICAS' : 'UNIQUE TRACKS'}
@@ -289,7 +289,7 @@ export function VerdictCardTemplate({
               fontFamily: CARD_FONTS.mono,
               fontSize: '17px',
               letterSpacing: '0.16em',
-              color: CARD_COLORS.inkMuted,
+              color: CARD_COLORS.inkSecondary,
             }}
           >
             {secondMetricLabel}
@@ -321,7 +321,7 @@ export function VerdictCardTemplate({
               fontFamily: CARD_FONTS.mono,
               fontSize: '17px',
               letterSpacing: '0.16em',
-              color: CARD_COLORS.inkMuted,
+              color: CARD_COLORS.inkSecondary,
             }}
           >
             {locale === 'es' ? 'VOZ #1' : '#1 ARTIST'}

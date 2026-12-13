@@ -108,7 +108,7 @@ export function ExplorerRankings({
                               className={`font-mono-tabular w-6 shrink-0 text-[11px] ${
                                 idx === 0 || isActive
                                   ? 'text-[var(--accent-vermilion)]'
-                                  : 'text-[var(--ink-muted)]'
+                                  : 'text-[var(--ink-secondary)]'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
@@ -126,7 +126,7 @@ export function ExplorerRankings({
                               {formatPercent(artist.shareOfTracks, locale, 1)}
                             </span>
                             {artist.meanPopularity !== null ? (
-                              <span className="text-[var(--ink-muted)]">
+                              <span className="text-[var(--ink-secondary)]">
                                 {Math.round(artist.meanPopularity)}p
                               </span>
                             ) : null}
@@ -224,7 +224,7 @@ export function ExplorerRankings({
                               className={`font-mono-tabular w-6 shrink-0 text-[11px] ${
                                 idx === 0 || isActive
                                   ? 'text-[var(--accent-brass)]'
-                                  : 'text-[var(--ink-muted)]'
+                                  : 'text-[var(--ink-secondary)]'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
@@ -322,7 +322,7 @@ export function ExplorerRankings({
                     className="group flex w-full cursor-pointer items-center justify-between gap-4 px-1.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface)]/65"
                   >
                     <div className="flex min-w-0 items-baseline gap-3">
-                      <span className="font-mono-tabular w-6 shrink-0 text-[11px] text-[var(--ink-muted)]">
+                      <span className="font-mono-tabular w-6 shrink-0 text-[11px] text-[var(--ink-secondary)]">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <div className="min-w-0">

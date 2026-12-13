@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Avoid Zod v4's `new Function()` JIT capability probe so strict `script-src 'self'` CSPs
+// never emit a `securitypolicyviolation` event during schema initialization or validation.
+z.config({ jitless: true });
+
 const optionalMicroNote = z
   .union([z.string(), z.null()])
   .optional()

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
   AlertTriangle,
   Compass,
@@ -20,10 +21,11 @@ import type { Locale, StoryExecution } from '../../core/stories';
 import { formatBpm, formatDurationReadable, formatInteger } from '../i18n/formatters';
 import { UI_MESSAGES } from '../i18n/messages';
 import { StudioSignalCover } from '../components/StudioSignalCover';
-import { StoryStage } from '../stage/StoryStage';
 import { DossierContradictions } from './DossierContradictions';
 import { DossierContrast } from './DossierContrast';
 import { DossierPulseEvolution } from './DossierPulseEvolution';
+
+const StoryStage = lazy(() => import('../stage/StoryStage'));
 
 export type AiStaleContext =
   | { kind: 'locale'; cachedLocale: Locale }
@@ -94,32 +96,50 @@ export function StoryView({
   if (presentation === 'express') {
     return (
       <MotionConfig reducedMotion="user">
-        <StoryStage
-          analysis={analysis}
-          story={story}
-          spotlightScopeId={spotlightScopeId}
-          locale={locale}
-          aiNarrative={aiNarrative}
-          aiAttribution={aiAttribution}
-          narrativeMode={narrativeMode}
-          isByokReady={isByokReady}
-          configuredModelLabel={configuredModelLabel}
-          isGeneratingAi={isGeneratingAi}
-          aiError={aiError}
-          staleContext={staleContext}
-          onSwitchToDossier={() => {
-            onPresentationChange('dossier');
-            window.scrollTo({ top: 0, behavior: 'auto' });
-          }}
-          onOpenExplorer={onOpenExplorer}
-          onOpenCards={onOpenCards}
-          onEditFiles={onEditFiles}
-          onOpenByokModal={onOpenByokModal}
-          onGenerateAi={onGenerateAi}
-          onCancelAi={onCancelAi}
-          onNarrativeModeChange={onNarrativeModeChange}
-          onDismissAiError={onDismissAiError}
-        />
+        <Suspense
+          fallback={
+            <main
+              id="main-content"
+              role="status"
+              aria-live="polite"
+              className="mx-auto flex min-h-[60vh] max-w-4xl items-center justify-center gap-3 px-4 text-sm text-[var(--ink-secondary)]"
+            >
+              <Loader2
+                className="h-4 w-4 animate-spin text-[var(--accent-vermilion)]"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span>{t.landing.readingFiles}</span>
+            </main>
+          }
+        >
+          <StoryStage
+            analysis={analysis}
+            story={story}
+            spotlightScopeId={spotlightScopeId}
+            locale={locale}
+            aiNarrative={aiNarrative}
+            aiAttribution={aiAttribution}
+            narrativeMode={narrativeMode}
+            isByokReady={isByokReady}
+            configuredModelLabel={configuredModelLabel}
+            isGeneratingAi={isGeneratingAi}
+            aiError={aiError}
+            staleContext={staleContext}
+            onSwitchToDossier={() => {
+              onPresentationChange('dossier');
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }}
+            onOpenExplorer={onOpenExplorer}
+            onOpenCards={onOpenCards}
+            onEditFiles={onEditFiles}
+            onOpenByokModal={onOpenByokModal}
+            onGenerateAi={onGenerateAi}
+            onCancelAi={onCancelAi}
+            onNarrativeModeChange={onNarrativeModeChange}
+            onDismissAiError={onDismissAiError}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -427,7 +447,7 @@ export function StoryView({
                         </p>
                       ) : null}
                       {aiError.detail ? (
-                        <p className="font-mono-tabular break-words text-[11px] text-[var(--ink-muted)]">
+                        <p className="font-mono-tabular break-words text-[11px] text-[var(--ink-secondary)]">
                           {aiError.detail}
                         </p>
                       ) : null}

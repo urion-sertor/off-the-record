@@ -470,9 +470,13 @@ export function StoryStage({
 
           <div className="font-mono-tabular flex items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
             <span className="text-[var(--ink-primary)]">0{sceneIndex + 1}</span>
-            <span className="text-[var(--ink-muted)]">/</span>
+            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+              /
+            </span>
             <span>0{TOTAL_SCENES}</span>
-            <span className="hidden text-[var(--ink-muted)] sm:inline">·</span>
+            <span aria-hidden="true" className="hidden text-[var(--ink-muted)] sm:inline">
+              ·
+            </span>
             <span className="hidden text-[var(--ink-secondary)] sm:inline">
               {currentMeta.label[locale]}
             </span>
@@ -502,3 +506,5 @@ export function StoryStage({
     </div>
   );
 }
+
+export default StoryStage;

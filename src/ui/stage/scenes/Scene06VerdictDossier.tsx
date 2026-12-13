@@ -195,7 +195,7 @@ export function Scene06VerdictDossier({
                       ? 'text-[var(--accent-vermilion)]'
                       : insight.severity === 'highlight'
                         ? 'text-[var(--accent-brass)]'
-                        : 'text-[var(--ink-muted)]'
+                        : 'text-[var(--ink-secondary)]'
                   }`}
                 >
                   0{idx + 1}

@@ -365,6 +365,7 @@ export interface UiMessages {
     compatiblePresetLabel: string;
     baseUrlLabel: string;
     baseUrlPlaceholder: string;
+    customCspNotice: string;
     modelPresetsLabel: string;
     modelInputLabel: string;
     modelInputPlaceholder: string;
@@ -861,6 +862,8 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       compatiblePresetLabel: 'Acceso rápido',
       baseUrlLabel: 'URL base del endpoint',
       baseUrlPlaceholder: 'https://openrouter.ai/api/v1 o http://localhost:11434/v1',
+      customCspNotice:
+        'En la demo publicada, la política CSP restringe conexiones salientes a Gemini, OpenAI, Anthropic, OpenRouter y localhost/127.0.0.1. Para otros proxies HTTPS externos, ejecuta la app en local.',
       modelPresetsLabel: 'Modelos sugeridos',
       modelInputLabel: 'Identificador del modelo (editable)',
       modelInputPlaceholder: 'Escribe o elige un ID de modelo',
@@ -1366,6 +1369,8 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       compatiblePresetLabel: 'Quick preset',
       baseUrlLabel: 'Endpoint base URL',
       baseUrlPlaceholder: 'https://openrouter.ai/api/v1 or http://localhost:11434/v1',
+      customCspNotice:
+        'On the hosted deployment, strict CSP restricts outbound requests to Gemini, OpenAI, Anthropic, OpenRouter, and localhost/127.0.0.1. For other external HTTPS proxies, run the app locally.',
       modelPresetsLabel: 'Suggested models',
       modelInputLabel: 'Model identifier (editable)',
       modelInputPlaceholder: 'Type or choose a model ID',

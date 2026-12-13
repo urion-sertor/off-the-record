@@ -160,12 +160,12 @@ export function ShareCardFrame({
           fontFamily: CARD_FONTS.mono,
           fontSize: '18px',
           letterSpacing: '0.16em',
-          color: CARD_COLORS.inkMuted,
+          color: CARD_COLORS.inkSecondary,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <span style={{ color: CARD_COLORS.inkSecondary }}>OFF THE RECORD</span>
-          <span>·</span>
+          <span style={{ color: CARD_COLORS.inkPrimary }}>OFF THE RECORD</span>
+          <span style={{ color: CARD_COLORS.inkMuted }}>·</span>
           <span>
             {locale === 'es' ? `EDICIÓN ${editionYear}` : `${editionYear} EDITION`}
           </span>
@@ -174,12 +174,12 @@ export function ShareCardFrame({
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <span
             style={{
-              color: isAiMode ? CARD_COLORS.vermilion : CARD_COLORS.inkSecondary,
+              color: isAiMode ? CARD_COLORS.vermilion : CARD_COLORS.inkPrimary,
             }}
           >
             {modeTag}
           </span>
-          <span>·</span>
+          <span style={{ color: CARD_COLORS.inkMuted }}>·</span>
           <span>{locale === 'es' ? 'DATOS VERIFICADOS' : 'VERIFIED DATA'}</span>
         </div>
       </div>

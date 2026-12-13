@@ -42,7 +42,7 @@ export function ExplorerCapsuleNote({
           <span>{isAiMode ? t.explorer.capsuleAiLabel : t.explorer.capsuleBaseLabel}</span>
         </span>
 
-        <span className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+        <span className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
           {isAiMode
             ? isFiltered
               ? t.explorer.capsuleAiScopeGlobalNote
