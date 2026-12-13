@@ -7,6 +7,7 @@ import {
   type AiProviderId,
   type AiStoryNarrative,
 } from '../core/ai';
+import type { ExplorerNavigationPreset } from '../core/explorer';
 import {
   reassignDatasetRole,
   type DatasetRole,
@@ -27,13 +28,14 @@ import { loadDemoDatasets, loadLocalCsvFiles } from '../services/csvLoader';
 import { ByokModal } from './byok/ByokModal';
 import {
   HeaderBar,
-  type ActiveChapterId,
   type AppView,
   type ByokHeaderStatus,
+  type DossierSectionId,
 } from './components/HeaderBar';
 import { UI_MESSAGES } from './i18n/messages';
 import { LandingView } from './landing/LandingView';
 import type { AiStaleContext, StoryPresentationMode } from './story/StoryView';
+import type { ExplorerPresetRequest } from './explorer/ExplorerView';
 
 const StoryView = lazy(() => import('./story/StoryView'));
 const ExplorerView = lazy(() => import('./explorer/ExplorerView'));
@@ -41,13 +43,11 @@ const ShareCardsView = lazy(() => import('./cards/ShareCardsView'));
 
 const SINGLETON_ROLES = new Set<DatasetRole>(['primary', 'liked_songs', 'saved_albums']);
 
-const CHAPTER_IDS: readonly ActiveChapterId[] = [
-  'the_archive',
-  'sonic_dna',
-  'the_contrast',
-  'the_evolution',
-  'the_verdict',
-  'share_cards',
+const DOSSIER_SECTION_IDS: readonly DossierSectionId[] = [
+  'verdict',
+  'contradictions',
+  'contrast',
+  'pulse_evolution',
 ];
 
 interface CachedAiNarrativeEntry {
@@ -76,9 +76,13 @@ export function App() {
   const [errors, setErrors] = useState<ParseError[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingKind, setLoadingKind] = useState<'demo' | 'files' | null>(null);
-  const [activeChapter, setActiveChapter] = useState<ActiveChapterId>('the_archive');
+  const [activeSection, setActiveSection] = useState<DossierSectionId>('verdict');
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [storyPresentation, setStoryPresentation] = useState<StoryPresentationMode>('stage');
+  const [storyPresentation, setStoryPresentation] = useState<StoryPresentationMode>('dossier');
+  const [explorerPresetRequest, setExplorerPresetRequest] = useState<ExplorerPresetRequest | null>(
+    null,
+  );
+  const presetSeqRef = useRef(0);
 
   // BYOK & AI narrative state (in-memory cache keyed by `${libraryFingerprint}::${locale}`)
   const [byokSettings, setByokSettings] = useState<StoredByokSettings | null>(() =>
@@ -151,9 +155,9 @@ export function App() {
         ? 'ready'
         : 'base';
 
-  // Track active chapter & scroll reading progress when Story view is mounted
+  // Track active Dossier section & scroll reading progress when Story Dossier is mounted
   useEffect(() => {
-    if (view !== 'story') return;
+    if (view !== 'story' || storyPresentation !== 'dossier') return;
 
     function handleScroll() {
       const scrollable =
@@ -162,30 +166,39 @@ export function App() {
       setScrollProgress(Math.max(0, Math.min(1, ratio)));
 
       const offset = 150;
-      let current: ActiveChapterId = 'the_archive';
-      for (const id of CHAPTER_IDS) {
-        const element = document.getElementById(id);
+      let current: DossierSectionId = 'verdict';
+      for (const id of DOSSIER_SECTION_IDS) {
+        const element = document.getElementById(`dossier-${id}`);
         if (!element) continue;
         if (element.getBoundingClientRect().top <= offset) {
           current = id;
         }
       }
-      setActiveChapter(current);
+      setActiveSection(current);
     }
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [view]);
+  }, [storyPresentation, view]);
 
   function openStoryView() {
     setView('story');
-    setActiveChapter('the_archive');
+    setActiveSection('verdict');
     setScrollProgress(0);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function openExplorerView() {
+    setView('explorer');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openExplorerWithPreset(preset?: ExplorerNavigationPreset) {
+    if (preset) {
+      presetSeqRef.current += 1;
+      setExplorerPresetRequest({ id: presetSeqRef.current, preset });
+    }
     setView('explorer');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -408,6 +421,7 @@ export function App() {
     setErrors([]);
     setNarrativeCache({});
     setAiError(null);
+    setExplorerPresetRequest(null);
     setView('landing');
   }
 
@@ -452,9 +466,9 @@ export function App() {
         onLocaleChange={setLocale}
         view={activeView}
         hasAnalysis={hasReadyAnalysis}
-        showScrollChapterNav={activeView === 'story' && storyPresentation === 'scroll'}
+        showDossierSectionNav={activeView === 'story' && storyPresentation === 'dossier'}
         datasetCount={datasets.length}
-        activeChapter={activeChapter}
+        activeSection={activeSection}
         scrollProgress={scrollProgress}
         byokStatus={byokHeaderStatus}
         onSelectView={handleSelectHeaderView}
@@ -479,7 +493,8 @@ export function App() {
             aiError={aiError}
             staleContext={staleContext}
             onEditFiles={openLandingView}
-            onOpenExplorer={openExplorerView}
+            onOpenExplorer={openExplorerWithPreset}
+            onOpenCards={openCardsView}
             onOpenByokModal={() => setIsByokModalOpen(true)}
             onGenerateAi={() => void triggerAiGeneration()}
             onCancelAi={handleCancelAiGeneration}
@@ -496,6 +511,8 @@ export function App() {
             narrativeMode={narrativeMode}
             isByokReady={byokReady}
             isGeneratingAi={isGeneratingAi}
+            presetRequest={explorerPresetRequest}
+            onReturnToStory={openStoryView}
             onNarrativeModeChange={setNarrativeMode}
             onOpenByokModal={() => setIsByokModalOpen(true)}
             onGenerateAi={() => void triggerAiGeneration()}

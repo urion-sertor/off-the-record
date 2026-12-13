@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { AiContrastChapter, AiMotionProfile } from '../../../core/ai';
+import type { ExplorerNavigationPreset } from '../../../core/explorer';
 import type { ContrastChapterData, Locale } from '../../../core/stories';
 import { formatArtistsList, formatInteger, formatPercent } from '../../i18n/formatters';
 import { UI_MESSAGES } from '../../i18n/messages';
@@ -10,26 +10,27 @@ import { AnimatedCounter, MaskedLineReveal } from '../StagePrimitives';
 
 interface Scene03ContrastProps {
   chapter: ContrastChapterData;
+  spotlightScopeId: string;
   aiChapter?: AiContrastChapter | null;
   motionProfile?: AiMotionProfile | null;
   locale: Locale;
+  onOpenExplorer: (preset?: ExplorerNavigationPreset) => void;
 }
 
 export function Scene03Contrast({
   chapter,
+  spotlightScopeId,
   aiChapter = null,
   motionProfile = null,
   locale,
+  onOpenExplorer,
 }: Scene03ContrastProps) {
   const t = UI_MESSAGES[locale];
   const timing = getMotionTiming(motionProfile);
-  const [showMoreExtremes, setShowMoreExtremes] = useState(false);
 
   const dist = chapter.popularityDistribution;
   const topUnderground = chapter.undergroundTracks[0] ?? null;
   const topMainstream = chapter.mainstreamTracks[0] ?? null;
-  const restUnderground = chapter.undergroundTracks.slice(1, 5);
-  const restMainstream = chapter.mainstreamTracks.slice(1, 5);
 
   const minPos = topUnderground ? Math.max(0, Math.min(100, topUnderground.value)) : 0;
   const maxPos = topMainstream ? Math.max(minPos, Math.min(100, topMainstream.value)) : 100;
@@ -47,7 +48,7 @@ export function Scene03Contrast({
   return (
     <div className="mx-auto w-full max-w-5xl py-2 sm:py-4">
       <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[var(--accent-vermilion)]">
-        03 / {chapter.spec.title[locale].toUpperCase()}
+        02 / {chapter.spec.title[locale].toUpperCase()}
       </p>
 
       <MaskedLineReveal delay={0.05} motionProfile={motionProfile} className="mt-2">
@@ -113,7 +114,7 @@ export function Scene03Contrast({
         </motion.div>
       ) : null}
 
-      {/* Split-Screen Dramatic Clash Cards */}
+      {/* Split-Screen Dramatic Clash Cards + Direct Explorer Deep Links */}
       {topUnderground && topMainstream ? (
         <div className="grid border-b border-[var(--border-hairline)] md:grid-cols-2 md:divide-x md:divide-[var(--border-hairline)]">
           {/* Underground Slams From Left */}
@@ -155,6 +156,24 @@ export function Scene03Contrast({
                 {aiChapter.undergroundCaption}
               </motion.p>
             ) : null}
+
+            <button
+              type="button"
+              onClick={() =>
+                onOpenExplorer({
+                  tab: 'tracks',
+                  filters: { datasetScope: spotlightScopeId, popularityMax: 29 },
+                  sourceLabel: {
+                    es: 'El Contraste · Pistas underground (<30)',
+                    en: 'The Contrast · Underground cuts (<30)',
+                  },
+                })
+              }
+              className="font-mono-tabular mt-4 inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-brass)] hover:text-[var(--accent-brass)]"
+            >
+              <span>{t.story.exploreUndergroundCta}</span>
+              <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+            </button>
           </motion.div>
 
           {/* Mainstream Slams From Right */}
@@ -196,69 +215,25 @@ export function Scene03Contrast({
                 {aiChapter.mainstreamCaption}
               </motion.p>
             ) : null}
+
+            <button
+              type="button"
+              onClick={() =>
+                onOpenExplorer({
+                  tab: 'tracks',
+                  filters: { datasetScope: spotlightScopeId, popularityMin: 70 },
+                  sourceLabel: {
+                    es: 'El Contraste · Hits mainstream (70+)',
+                    en: 'The Contrast · Mainstream hits (70+)',
+                  },
+                })
+              }
+              className="font-mono-tabular mt-4 inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)] hover:text-[var(--accent-vermilion)]"
+            >
+              <span>{t.story.exploreMainstreamCta}</span>
+              <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+            </button>
           </motion.div>
-        </div>
-      ) : null}
-
-      {/* Optional drawer for #02–#05 extremes keeping the stage clean */}
-      {restUnderground.length > 0 || restMainstream.length > 0 ? (
-        <div className="mt-4">
-          <button
-            type="button"
-            aria-expanded={showMoreExtremes}
-            onClick={() => setShowMoreExtremes((prev) => !prev)}
-            className="font-mono-tabular inline-flex cursor-pointer items-center gap-1.5 text-xs uppercase tracking-[0.12em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
-          >
-            {showMoreExtremes ? (
-              <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.5} />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
-            )}
-            <span>
-              {locale === 'es'
-                ? showMoreExtremes
-                  ? 'Ocultar lista #02–#05'
-                  : 'Ver otros extremos (#02–#05)'
-                : showMoreExtremes
-                  ? 'Hide #02–#05 list'
-                  : 'Inspect #02–#05 extremes'}
-            </span>
-          </button>
-
-          {showMoreExtremes ? (
-            <div className="mt-4 grid gap-6 md:grid-cols-2">
-              <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-xs">
-                {restUnderground.map((track, idx) => (
-                  <li key={track.trackUri} className="flex items-baseline justify-between gap-2 py-2.5">
-                    <span className="min-w-0 truncate text-[var(--ink-primary)]">
-                      <span className="font-mono-tabular mr-2 text-[11px] text-[var(--ink-muted)]">
-                        0{idx + 2}
-                      </span>
-                      {track.trackName}
-                    </span>
-                    <span className="font-mono-tabular shrink-0 text-[var(--accent-brass)]">
-                      {formatInteger(track.value, locale)}/100
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-xs">
-                {restMainstream.map((track, idx) => (
-                  <li key={track.trackUri} className="flex items-baseline justify-between gap-2 py-2.5">
-                    <span className="min-w-0 truncate text-[var(--ink-primary)]">
-                      <span className="font-mono-tabular mr-2 text-[11px] text-[var(--ink-muted)]">
-                        0{idx + 2}
-                      </span>
-                      {track.trackName}
-                    </span>
-                    <span className="font-mono-tabular shrink-0 text-[var(--accent-vermilion)]">
-                      {formatInteger(track.value, locale)}/100
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
         </div>
       ) : null}
     </div>

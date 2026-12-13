@@ -9,7 +9,11 @@ import {
   YAxis,
 } from 'recharts';
 import type { AiExplorerCapsules } from '../../core/ai';
-import type { ExplorerFilterState, ExplorerQueryResult } from '../../core/explorer';
+import type {
+  ExplorerFilterState,
+  ExplorerQuadrantViewMode,
+  ExplorerQueryResult,
+} from '../../core/explorer';
 import {
   type BpmBin,
   type DecadeStatsBucket,
@@ -27,9 +31,12 @@ import { ExplorerQuadrantPanel } from './ExplorerQuadrantPanel';
 interface ExplorerAcousticLabProps {
   result: ExplorerQueryResult;
   filters: ExplorerFilterState;
+  quadrantViewMode: ExplorerQuadrantViewMode;
   aiCapsules: AiExplorerCapsules | null;
   locale: Locale;
+  onQuadrantViewModeChange: (mode: ExplorerQuadrantViewMode) => void;
   onToggleQuadrant: (quadrant: ValenceEnergyQuadrant) => void;
+  onSelectArtist: (artist: string) => void;
   onTogglePitchClass: (pitchClass: number) => void;
   onToggleMode: (mode: 0 | 1) => void;
   onToggleBpmBin: (bin: BpmBin) => void;
@@ -105,9 +112,12 @@ function TonalityTooltip({
 export function ExplorerAcousticLab({
   result,
   filters,
+  quadrantViewMode,
   aiCapsules,
   locale,
+  onQuadrantViewModeChange,
   onToggleQuadrant,
+  onSelectArtist,
   onTogglePitchClass,
   onToggleMode,
   onToggleBpmBin,
@@ -120,6 +130,7 @@ export function ExplorerAcousticLab({
     bpmDistribution,
     loudnessDistribution,
     quadrantPlot,
+    quadrantArtistBubbles,
     quadrantDensity,
     quadrantAnchorMean,
     baseCapsules,
@@ -166,17 +177,22 @@ export function ExplorerAcousticLab({
           points={quadrantPlot.points}
           totalClassified={quadrantPlot.totalClassified}
           isSampled={quadrantPlot.isSampled}
+          artistBubbles={quadrantArtistBubbles}
+          viewMode={quadrantViewMode}
           density={quadrantDensity}
           quadrants={filteredProfile.quadrants}
           meanValence={quadrantAnchorMean.valence}
           meanEnergy={quadrantAnchorMean.energy}
           activeQuadrant={filters.quadrant}
+          activeArtistFilter={filters.artist}
           capsuleText={isAi ? aiCapsules.quadrant : baseCapsules.quadrant[locale]}
           isAiCapsule={isAi}
           isNarrowed={isNarrowed}
           filteredTotalTracks={filteredProfile.totalTracks}
           locale={locale}
+          onViewModeChange={onQuadrantViewModeChange}
           onToggleQuadrant={onToggleQuadrant}
+          onFilterByArtist={onSelectArtist}
         />
       </section>
 

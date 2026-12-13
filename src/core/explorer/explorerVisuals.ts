@@ -4,7 +4,13 @@ import {
   type QuadrantTrackPoint,
   type ValenceEnergyQuadrant,
 } from '../stats';
-import type { QuadrantDensityCell, QuadrantDensityGrid } from './types';
+import { buildAlbumKey } from './explorerAlbums';
+import type {
+  QuadrantArtistBubble,
+  QuadrantArtistBubblesResult,
+  QuadrantDensityCell,
+  QuadrantDensityGrid,
+} from './types';
 
 export interface QuadrantDensityOptions {
   gridSize?: number;
@@ -206,5 +212,160 @@ export function extractStratifiedQuadrantPoints(
     points: sampled,
     totalClassified,
     isSampled: true,
+  };
+}
+
+export interface QuadrantArtistBubblesOptions {
+  maxArtists?: number;
+  minTracks?: number;
+  quadrantFilter?: ValenceEnergyQuadrant | null;
+}
+
+export function computeQuadrantArtistBubbles(
+  tracks: readonly ParsedTrack[],
+  options: QuadrantArtistBubblesOptions = {},
+): QuadrantArtistBubblesResult {
+  const maxArtists = Math.max(1, options.maxArtists ?? 35);
+  const requestedMinTracks = Math.max(1, options.minTracks ?? 2);
+  const quadrantFilter = options.quadrantFilter ?? null;
+
+  const artistMap = new Map<
+    string,
+    {
+      trackCount: number;
+      classifiedCount: number;
+      valenceSum: number;
+      energySum: number;
+      tempoSum: number;
+      tempoCount: number;
+      popSum: number;
+      popCount: number;
+      loudSum: number;
+      loudCount: number;
+      albumKeys: Set<string>;
+      topTrackName: string | null;
+      topTrackPopularity: number | null;
+    }
+  >();
+
+  for (const track of tracks) {
+    const uniqueArtists = new Set(track.artists);
+    const { valence, energy, tempo, loudness } = track.features;
+    const hasCoords =
+      valence !== null &&
+      energy !== null &&
+      Number.isFinite(valence) &&
+      Number.isFinite(energy);
+    const clampedV = hasCoords ? Math.max(0, Math.min(1, valence)) : 0;
+    const clampedE = hasCoords ? Math.max(0, Math.min(1, energy)) : 0;
+    const hasTempo = tempo !== null && Number.isFinite(tempo) && tempo > 0;
+    const hasPop = track.popularity !== null && Number.isFinite(track.popularity);
+    const hasLoud = loudness !== null && Number.isFinite(loudness);
+    const albumKey =
+      track.albumName.trim().length > 0
+        ? buildAlbumKey(track.albumName, track.releaseDateRaw)
+        : null;
+
+    for (const artist of uniqueArtists) {
+      if (!artist) continue;
+      let entry = artistMap.get(artist);
+      if (!entry) {
+        entry = {
+          trackCount: 0,
+          classifiedCount: 0,
+          valenceSum: 0,
+          energySum: 0,
+          tempoSum: 0,
+          tempoCount: 0,
+          popSum: 0,
+          popCount: 0,
+          loudSum: 0,
+          loudCount: 0,
+          albumKeys: new Set<string>(),
+          topTrackName: null,
+          topTrackPopularity: null,
+        };
+        artistMap.set(artist, entry);
+      }
+
+      entry.trackCount++;
+      if (hasCoords) {
+        entry.classifiedCount++;
+        entry.valenceSum += clampedV;
+        entry.energySum += clampedE;
+      }
+      if (hasTempo) {
+        entry.tempoSum += tempo;
+        entry.tempoCount++;
+      }
+      if (hasPop) {
+        entry.popSum += track.popularity!;
+        entry.popCount++;
+      }
+      if (hasLoud) {
+        entry.loudSum += loudness;
+        entry.loudCount++;
+      }
+      if (albumKey !== null) {
+        entry.albumKeys.add(albumKey);
+      }
+
+      if (
+        entry.topTrackName === null ||
+        (hasPop &&
+          (entry.topTrackPopularity === null || track.popularity! > entry.topTrackPopularity))
+      ) {
+        entry.topTrackName = track.trackName;
+        entry.topTrackPopularity = hasPop ? track.popularity : entry.topTrackPopularity;
+      }
+    }
+  }
+
+  const allCandidates: QuadrantArtistBubble[] = [];
+  for (const [name, info] of artistMap.entries()) {
+    if (info.classifiedCount === 0) continue;
+    const meanValence = info.valenceSum / info.classifiedCount;
+    const meanEnergy = info.energySum / info.classifiedCount;
+    const quadrant = classifyValenceEnergyQuadrant(meanValence, meanEnergy);
+
+    if (quadrantFilter !== null && quadrant !== quadrantFilter) {
+      continue;
+    }
+
+    allCandidates.push({
+      name,
+      trackCount: info.trackCount,
+      classifiedCount: info.classifiedCount,
+      valence: meanValence,
+      energy: meanEnergy,
+      quadrant,
+      meanTempo: info.tempoCount > 0 ? info.tempoSum / info.tempoCount : null,
+      meanPopularity: info.popCount > 0 ? info.popSum / info.popCount : null,
+      meanLoudness: info.loudCount > 0 ? info.loudSum / info.loudCount : null,
+      albumCount: info.albumKeys.size,
+      topTrackName: info.topTrackName,
+      topTrackPopularity: info.topTrackPopularity,
+    });
+  }
+
+  const multiCandidates = allCandidates.filter((a) => a.classifiedCount >= requestedMinTracks);
+  const useFallbackMin = requestedMinTracks > 1 && multiCandidates.length < 4;
+  const qualified = useFallbackMin ? allCandidates : multiCandidates;
+  const minTracksUsed = useFallbackMin ? 1 : requestedMinTracks;
+
+  qualified.sort(
+    (a, b) =>
+      b.trackCount - a.trackCount ||
+      (b.meanPopularity ?? -1) - (a.meanPopularity ?? -1) ||
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+  );
+
+  const bubbles = qualified.slice(0, maxArtists);
+
+  return {
+    bubbles,
+    totalQualified: qualified.length,
+    minTracksUsed,
+    isCapped: qualified.length > maxArtists,
   };
 }

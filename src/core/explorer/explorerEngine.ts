@@ -12,10 +12,17 @@ import {
   type LoudnessBin,
 } from '../stats';
 import {
+  buildExplorerAlbums,
+  countExplorerAlbumFilters,
+} from './explorerAlbums';
+import {
+  computeQuadrantArtistBubbles,
   computeQuadrantDensityGrid,
   extractStratifiedQuadrantPoints,
 } from './explorerVisuals';
 import type {
+  ExplorerAlbumFilterCounts,
+  ExplorerAlbumSummary,
   ExplorerBaseCapsules,
   ExplorerDecadeFacet,
   ExplorerFacetCount,
@@ -340,6 +347,8 @@ export function buildExplorerBaseCapsules(
   profile: DatasetStatsProfile,
   bpmBins: readonly BpmBin[],
   loudnessBins: readonly LoudnessBin[],
+  albums: readonly ExplorerAlbumSummary[] = [],
+  albumCounts?: ExplorerAlbumFilterCounts,
 ): ExplorerBaseCapsules {
   if (profile.totalTracks === 0) {
     return {
@@ -358,6 +367,10 @@ export function buildExplorerBaseCapsules(
       popularityAndRankings: {
         es: 'Sin resultados en este filtro para calcular distribución de popularidad o rankings.',
         en: 'No matches under this filter to compute popularity tiers or rankings.',
+      },
+      albums: {
+        es: 'No hay álbumes presentes bajo los filtros actuales.',
+        en: 'No albums match the current filter selection.',
       },
     };
   }
@@ -427,11 +440,26 @@ export function buildExplorerBaseCapsules(
           en: `${profile.totalTracks} filtered tracks across ${profile.uniqueArtistCount} unique artists.`,
         };
 
+  // 5. Albums capsule
+  const counts = albumCounts ?? countExplorerAlbumFilters(albums);
+  const topAlbum = albums[0] ?? null;
+  const albumsCapsule =
+    topAlbum !== null
+      ? {
+          es: `${counts.all} discos detectados (${counts.multi} con ≥ 3 pistas${counts.saved > 0 ? `, ${counts.saved} guardados` : ''}), encabezados por "${topAlbum.albumName}" de ${topAlbum.primaryArtist} (${topAlbum.trackCount} pistas).`,
+          en: `${counts.all} albums found (${counts.multi} with ≥ 3 tracks${counts.saved > 0 ? `, ${counts.saved} saved` : ''}), led by "${topAlbum.albumName}" by ${topAlbum.primaryArtist} (${topAlbum.trackCount} tracks).`,
+        }
+      : {
+          es: 'Las pistas filtradas no tienen nombre de álbum etiquetado en Spotify.',
+          en: 'Filtered tracks do not include album names in Spotify metadata.',
+        };
+
   return {
     quadrant,
     tonality,
     tempoAndLoudness,
     popularityAndRankings,
+    albums: albumsCapsule,
   };
 }
 
@@ -487,12 +515,25 @@ export function queryExplorer(
           : [],
   });
 
+  const savedAlbumKeys = new Set(analysis.globalSavedAlbums.map((album) => album.key));
+  const savedAlbumsByKey = new Map(analysis.globalSavedAlbums.map((album) => [album.key, album]));
+  const albums = buildExplorerAlbums(filteredRows, savedAlbumKeys, savedAlbumsByKey);
+  const albumCounts = countExplorerAlbumFilters(albums);
+
   const bpmDistribution = computeBpmDistribution(filteredTracks);
   const loudnessDistribution = computeLoudnessDistribution(filteredTracks);
 
   // When zoomed into a specific quadrant, allow showing all tracks in that quadrant (up to generous safety cap)
   const scatterCap = filters.quadrant !== null ? 1000 : (options?.maxScatterPoints ?? 100);
   const quadrantPlot = extractStratifiedQuadrantPoints(filteredTracks, scatterCap);
+
+  // Compute artist centroids on pre-quadrant rows so zooming into a quadrant filters by each artist's true centroid
+  const preQuadrantTracks = preQuadrantRows.map((row) => row.track);
+  const quadrantArtistBubbles = computeQuadrantArtistBubbles(preQuadrantTracks, {
+    maxArtists: 35,
+    minTracks: 2,
+    quadrantFilter: filters.quadrant,
+  });
 
   const zoomBounds =
     filters.quadrant === 'tension'
@@ -517,9 +558,12 @@ export function queryExplorer(
     filteredRows,
     filteredTracks,
     filteredProfile,
+    albums,
+    albumCounts,
     bpmDistribution,
     loudnessDistribution,
     quadrantPlot,
+    quadrantArtistBubbles,
     quadrantDensity,
     quadrantAnchorMean,
     activeFilterCount,
@@ -528,6 +572,8 @@ export function queryExplorer(
       filteredProfile,
       bpmDistribution,
       loudnessDistribution,
+      albums,
+      albumCounts,
     ),
   };
 }

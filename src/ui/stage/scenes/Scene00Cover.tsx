@@ -2,15 +2,23 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   KeyRound,
   Loader2,
   RefreshCw,
+  ScrollText,
   X,
 } from 'lucide-react';
 import type { AiClientError, AiStoryNarrative } from '../../../core/ai';
-import type { LibraryAnalysis } from '../../../core/stats';
+import type { ExplorerNavigationPreset } from '../../../core/explorer';
+import { QUADRANT_LABELS, type LibraryAnalysis } from '../../../core/stats';
 import type { Locale, StoryExecution } from '../../../core/stories';
-import { formatDurationReadable, formatInteger } from '../../i18n/formatters';
+import {
+  formatBpm,
+  formatDb,
+  formatDurationReadable,
+  formatInteger,
+} from '../../i18n/formatters';
 import { UI_MESSAGES } from '../../i18n/messages';
 import { StudioSignalCover } from '../../components/StudioSignalCover';
 import { getMotionTiming } from '../../components/motionProfiles';
@@ -20,6 +28,7 @@ import { AnimatedCounter, MaskedLineReveal } from '../StagePrimitives';
 interface Scene00CoverProps {
   analysis: LibraryAnalysis;
   story: StoryExecution;
+  spotlightScopeId: string;
   locale: Locale;
   activeAi: AiStoryNarrative | null;
   aiNarrative: AiStoryNarrative | null;
@@ -31,6 +40,8 @@ interface Scene00CoverProps {
   aiError: AiClientError | null;
   staleContext: AiStaleContext;
   onStart: () => void;
+  onSwitchToDossier: () => void;
+  onOpenExplorer: (preset?: ExplorerNavigationPreset) => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
   onCancelAi: () => void;
@@ -41,6 +52,7 @@ interface Scene00CoverProps {
 export function Scene00Cover({
   analysis,
   story,
+  spotlightScopeId,
   locale,
   activeAi,
   aiNarrative,
@@ -52,6 +64,8 @@ export function Scene00Cover({
   aiError,
   staleContext,
   onStart,
+  onSwitchToDossier,
+  onOpenExplorer,
   onOpenByokModal,
   onGenerateAi,
   onCancelAi,
@@ -134,6 +148,58 @@ export function Scene00Cover({
             </div>
           </>
         ) : null}
+      </motion.div>
+
+      {/* Compact Acoustic Pulse Strip (eliminates redundant Archive + DNA scenes) */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.4, ease: timing.ease }}
+        className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4 text-xs"
+      >
+        <div className="font-mono-tabular flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[var(--ink-secondary)]">
+          {sonic_dna.quadrants.dominantQuadrant ? (
+            <span className="text-[var(--accent-vermilion)]">
+              {QUADRANT_LABELS[sonic_dna.quadrants.dominantQuadrant][locale].toUpperCase()}
+            </span>
+          ) : null}
+          {sonic_dna.tempo?.mean ? (
+            <span>
+              <strong className="font-normal text-[var(--ink-primary)]">
+                {formatBpm(sonic_dna.tempo.mean, locale)}
+              </strong>
+            </span>
+          ) : null}
+          {sonic_dna.loudness?.mean ? (
+            <span>{formatDb(sonic_dna.loudness.mean, locale)}</span>
+          ) : null}
+          {sonic_dna.tonality.dominantKeyMode ? (
+            <span className="text-[var(--accent-brass)]">
+              {sonic_dna.tonality.dominantKeyMode.label[locale]}
+            </span>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onOpenExplorer({
+              tab: 'lab',
+              filters: {
+                datasetScope: spotlightScopeId,
+                quadrant: sonic_dna.quadrants.dominantQuadrant,
+              },
+              sourceLabel: {
+                es: 'Express · Pulso acústico',
+                en: 'Express · Sonic pulse',
+              },
+            })
+          }
+          className="font-mono-tabular inline-flex cursor-pointer items-center gap-1 text-[11px] text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-vermilion)]"
+        >
+          <span>{t.story.openLabCta}</span>
+          <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+        </button>
       </motion.div>
 
       {/* AI Reactive Studio Signal Cover */}
@@ -344,21 +410,30 @@ export function Scene00Cover({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.45, ease: timing.ease }}
-        className="mt-7 flex flex-wrap items-center gap-4"
+        className="mt-7 flex flex-wrap items-center gap-3"
       >
         <button
           type="button"
           onClick={onStart}
           className="inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent-vermilion)] px-6 py-3 text-sm font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-92"
         >
-          <span>{locale === 'es' ? 'Empezar experiencia' : 'Launch edition'}</span>
+          <span>{locale === 'es' ? 'Empezar Express' : 'Start Express'}</span>
           <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
-        <span className="font-mono-tabular hidden text-[11px] text-[var(--ink-muted)] sm:inline">
+        <button
+          type="button"
+          onClick={onSwitchToDossier}
+          className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-secondary)]/60"
+        >
+          <ScrollText className="h-3.5 w-3.5 text-[var(--accent-brass)]" strokeWidth={1.5} />
+          <span>{t.story.backToDossierCta}</span>
+        </button>
+
+        <span className="font-mono-tabular hidden text-[11px] text-[var(--ink-muted)] md:inline">
           {locale === 'es'
-            ? 'Usa ← → o Espacio para avanzar entre escenas'
-            : 'Use ← → or Space to step through scenes'}
+            ? 'Usa ← → o 1–5 para navegar'
+            : 'Use ← → or 1–5 to step through'}
         </span>
       </motion.div>
     </div>

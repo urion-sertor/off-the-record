@@ -1,13 +1,32 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { FolderInput, ImageDown, KeyRound, Quote, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Compass,
+  FolderInput,
+  ImageDown,
+  KeyRound,
+  Quote,
+  RefreshCw,
+  RotateCcw,
+  ScrollText,
+  ShieldCheck,
+} from 'lucide-react';
 import type { AiMotionProfile, AiVerdictNarrative } from '../../../core/ai';
-import type { Locale, VerdictChapterData } from '../../../core/stories';
+import {
+  resolveInsightExplorerPreset,
+  resolveSpectrumExplorerPreset,
+  type ExplorerNavigationPreset,
+} from '../../../core/explorer';
+import type { LibraryAnalysis } from '../../../core/stats';
+import type { Locale, StoryExecution, VerdictChapterData } from '../../../core/stories';
 import { UI_MESSAGES } from '../../i18n/messages';
 import { EditorialNote } from '../../components/EditorialNote';
 import { getMotionTiming } from '../../components/motionProfiles';
 import { MaskedLineReveal } from '../StagePrimitives';
 
 interface Scene06VerdictDossierProps {
+  analysis: LibraryAnalysis;
+  story: StoryExecution;
   chapter: VerdictChapterData;
   aiVerdict?: AiVerdictNarrative | null;
   aiAttribution?: { providerLabel: string; model: string } | null;
@@ -16,6 +35,8 @@ interface Scene06VerdictDossierProps {
   isGeneratingAi: boolean;
   locale: Locale;
   onReplay: () => void;
+  onSwitchToDossier: () => void;
+  onOpenExplorer: (preset?: ExplorerNavigationPreset) => void;
   onOpenCards: () => void;
   onEditFiles: () => void;
   onOpenByokModal: () => void;
@@ -23,6 +44,8 @@ interface Scene06VerdictDossierProps {
 }
 
 export function Scene06VerdictDossier({
+  analysis,
+  story,
   chapter,
   aiVerdict = null,
   aiAttribution = null,
@@ -31,6 +54,8 @@ export function Scene06VerdictDossier({
   isGeneratingAi,
   locale,
   onReplay,
+  onSwitchToDossier,
+  onOpenExplorer,
   onOpenCards,
   onEditFiles,
   onOpenByokModal,
@@ -44,7 +69,7 @@ export function Scene06VerdictDossier({
   return (
     <div className="mx-auto w-full max-w-4xl py-2 sm:py-4">
       <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[var(--accent-vermilion)]">
-        06 / {locale === 'es' ? 'RADIOGRAFÍA FINAL' : 'FINAL DOSSIER'}
+        05 / {locale === 'es' ? 'VEREDICTO Y CONTRADICCIONES' : 'VERDICT & CONTRADICTIONS'}
       </p>
 
       <MaskedLineReveal delay={0.05} motionProfile={motionProfile} className="mt-2">
@@ -53,7 +78,7 @@ export function Scene06VerdictDossier({
         </h2>
       </MaskedLineReveal>
 
-      {/* Animated Contradiction Spectra OR Base Deterministic Findings */}
+      {/* Animated Contradiction Spectra OR Base Deterministic Findings — every item wired to Explorer */}
       {isAiActive ? (
         <ol className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {aiVerdict.spectra.map((spectrum, idx) => {
@@ -68,6 +93,7 @@ export function Scene06VerdictDossier({
               spectrum.severity === 'contradiction'
                 ? 'bg-[var(--accent-vermilion)]'
                 : 'bg-[var(--accent-brass)]';
+            const preset = resolveSpectrumExplorerPreset(spectrum, analysis, story);
 
             return (
               <motion.li
@@ -133,9 +159,19 @@ export function Scene06VerdictDossier({
                     />
                   </div>
 
-                  <p className="editorial-measure mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
-                    {spectrum.take}
-                  </p>
+                  <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <p className="editorial-measure text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+                      {spectrum.take}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onOpenExplorer(preset)}
+                      className="font-mono-tabular inline-flex shrink-0 cursor-pointer items-center gap-1 self-start border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)]/75 hover:text-[var(--accent-vermilion)] sm:self-auto"
+                    >
+                      <span>{t.story.checkInExplorerCta}</span>
+                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </motion.li>
             );
@@ -143,40 +179,53 @@ export function Scene06VerdictDossier({
         </ol>
       ) : (
         <ol className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-          {chapter.insights.slice(0, 4).map((insight, idx) => (
-            <motion.li
-              key={insight.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.14 + idx * 0.08, duration: 0.35 }}
-              className="grid grid-cols-[2.25rem_1fr] gap-3 py-4"
-            >
-              <span
-                className={`font-mono-tabular pt-0.5 text-xs ${
-                  insight.severity === 'contradiction'
-                    ? 'text-[var(--accent-vermilion)]'
-                    : insight.severity === 'highlight'
-                      ? 'text-[var(--accent-brass)]'
-                      : 'text-[var(--ink-muted)]'
-                }`}
+          {chapter.insights.slice(0, 4).map((insight, idx) => {
+            const preset = resolveInsightExplorerPreset(insight, analysis, story);
+            return (
+              <motion.li
+                key={insight.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.14 + idx * 0.08, duration: 0.35 }}
+                className="grid grid-cols-[2.25rem_1fr] gap-3 py-4"
               >
-                0{idx + 1}
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="text-sm font-medium text-[var(--ink-primary)] sm:text-base">
-                    {insight.title[locale]}
-                  </h3>
-                  <span className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
-                    {t.chapter5.severityLabels[insight.severity]}
-                  </span>
+                <span
+                  className={`font-mono-tabular pt-0.5 text-xs ${
+                    insight.severity === 'contradiction'
+                      ? 'text-[var(--accent-vermilion)]'
+                      : insight.severity === 'highlight'
+                        ? 'text-[var(--accent-brass)]'
+                        : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  0{idx + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h3 className="text-sm font-medium text-[var(--ink-primary)] sm:text-base">
+                      {insight.title[locale]}
+                    </h3>
+                    <span className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                      {t.chapter5.severityLabels[insight.severity]}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+                    <p className="editorial-measure text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+                      {insight.detail[locale]}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onOpenExplorer(preset)}
+                      className="font-mono-tabular inline-flex shrink-0 cursor-pointer items-center gap-1 self-start border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)]/75 hover:text-[var(--accent-vermilion)] sm:self-auto"
+                    >
+                      <span>{t.story.checkInExplorerCta}</span>
+                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                <p className="editorial-measure mt-1 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
-                  {insight.detail[locale]}
-                </p>
-              </div>
-            </motion.li>
-          ))}
+              </motion.li>
+            );
+          })}
         </ol>
       )}
 
@@ -238,7 +287,7 @@ export function Scene06VerdictDossier({
         </div>
       )}
 
-      {/* Final Colophon Actions */}
+      {/* Final Colophon Actions (Direct to Cards Tab, Full Dossier, Explorer) */}
       <div className="mt-7 flex flex-col gap-4 border-t border-[var(--border-hairline)] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-mono-tabular inline-flex items-center gap-2 text-[11px] text-[var(--ink-secondary)]">
           <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--state-ok)]" strokeWidth={1.5} />
@@ -249,7 +298,7 @@ export function Scene06VerdictDossier({
           </span>
         </p>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {isAiActive ? (
             <button
               type="button"
@@ -271,22 +320,40 @@ export function Scene06VerdictDossier({
             className="inline-flex cursor-pointer items-center gap-1.5 bg-[var(--accent-vermilion)] px-3.5 py-1.5 text-xs font-semibold text-[var(--bg-canvas)] transition-opacity hover:opacity-92"
           >
             <ImageDown className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>{locale === 'es' ? 'Ver tarjetas PNG' : 'Open PNG cards'}</span>
+            <span>{t.story.openCardsTabCta}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenExplorer()}
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--accent-brass)]/70 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-vermilion)]"
+          >
+            <Compass className="h-3.5 w-3.5 text-[var(--accent-brass)]" strokeWidth={1.5} />
+            <span>{t.nav.viewExplorer}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onSwitchToDossier}
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--ink-primary)] hover:border-[var(--ink-secondary)]/60"
+          >
+            <ScrollText className="h-3.5 w-3.5 text-[var(--accent-brass)]" strokeWidth={1.5} />
+            <span>{t.story.dossierModeLabel}</span>
           </button>
 
           <button
             type="button"
             onClick={onEditFiles}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-secondary)]/60"
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
-            <FolderInput className="h-3.5 w-3.5 text-[var(--accent-brass)]" strokeWidth={1.5} />
-            <span>{t.chapter5.colophonEditCta}</span>
+            <FolderInput className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>{t.nav.editFiles}</span>
           </button>
 
           <button
             type="button"
             onClick={onReplay}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>{locale === 'es' ? 'Repetir' : 'Replay'}</span>

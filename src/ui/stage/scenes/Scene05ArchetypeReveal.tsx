@@ -85,11 +85,11 @@ export function Scene05ArchetypeReveal({
             >
               {aiVerdict
                 ? locale === 'es'
-                  ? '05 / TU ARQUETIPO OFF THE RECORD (IA)'
-                  : '05 / YOUR OFF THE RECORD ARCHETYPE (AI)'
+                  ? '04 / TU ARQUETIPO OFF THE RECORD (IA)'
+                  : '04 / YOUR OFF THE RECORD ARCHETYPE (AI)'
                 : locale === 'es'
-                  ? '05 / TU ARQUETIPO SONORO'
-                  : '05 / YOUR SONIC ARCHETYPE'}
+                  ? '04 / TU ARQUETIPO SONORO'
+                  : '04 / YOUR SONIC ARCHETYPE'}
             </motion.p>
 
             {/* Expanding vermilion horizontal aperture hairline */}

@@ -14,7 +14,7 @@
 | **S-04** | Capa BYOK, Contrato Privacidad y Veredicto IA | `Completado` | Adaptadores Gemini/OpenAI/Anthropic/Ollama, redacción y Zod |
 | **S-04b** | Experiencia Cinemática por Escenas (Estilo Wrapped) | `Completado` | *Stage* `100dvh` tipo Stories, contadores, explosión SVG y reveal teatral |
 | **S-05** | Modo Explorador Interactivo y Tarjetas PNG | `Completado` | Tabla/filtros/scatter + láminas `1080×1920` con `html-to-image` |
-| **S-05b** | Visor de Álbumes, Vista Artistas y Re-enfoque Story | `Pendiente` | Pestaña/drawer de álbumes, toggle `Artistas \| Pistas` y Story ágil conectada al Explorador |
+| **S-05b** | Visor de Álbumes, Vista Artistas y Re-enfoque Story | `Completado` | Pestaña/drawer de álbumes, toggle `Artistas \| Pistas` y Story ágil conectada al Explorador |
 | **S-06** | Pulido `impeccable`, CSP y Despliegue Cloudflare | `Pendiente` | Auditoría `360px`, headers CSP, Lighthouse y `README.md` |
 
 ---

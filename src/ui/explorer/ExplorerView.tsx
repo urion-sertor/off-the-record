@@ -1,24 +1,35 @@
 import { useMemo, useState } from 'react';
-import { Activity, KeyRound, ListMusic, Trophy } from 'lucide-react';
+import { Activity, ArrowLeft, Disc3, KeyRound, ListMusic, Trophy, X } from 'lucide-react';
 import type { AiStoryNarrative } from '../../core/ai';
 import {
+  buildAlbumDetailInScope,
   buildExplorerDatasetRows,
   createDefaultExplorerFilters,
   extractExplorerFacets,
   queryExplorer,
+  type ExplorerAlbumFilterMode,
   type ExplorerFilterState,
+  type ExplorerNavigationPreset,
+  type ExplorerQuadrantViewMode,
   type ExplorerSortSpec,
+  type ExplorerSubTab,
 } from '../../core/explorer';
+import type { LocalizedText } from '../../core/parser';
 import type { BpmBin, LibraryAnalysis, ValenceEnergyQuadrant } from '../../core/stats';
 import type { Locale } from '../../core/stories';
 import { formatDurationReadable, formatInteger } from '../i18n/formatters';
 import { UI_MESSAGES } from '../i18n/messages';
+import { AlbumDetailDrawer } from './AlbumDetailDrawer';
 import { ExplorerAcousticLab } from './ExplorerAcousticLab';
+import { ExplorerAlbumsTab } from './ExplorerAlbumsTab';
 import { ExplorerFilterBar } from './ExplorerFilterBar';
 import { ExplorerRankings } from './ExplorerRankings';
 import { ExplorerTracksTable } from './ExplorerTracksTable';
 
-export type ExplorerSubTab = 'tracks' | 'lab' | 'rankings';
+export interface ExplorerPresetRequest {
+  id: number;
+  preset: ExplorerNavigationPreset;
+}
 
 interface ExplorerViewProps {
   analysis: LibraryAnalysis;
@@ -27,6 +38,8 @@ interface ExplorerViewProps {
   narrativeMode: 'ai' | 'base';
   isByokReady: boolean;
   isGeneratingAi: boolean;
+  presetRequest?: ExplorerPresetRequest | null;
+  onReturnToStory?: () => void;
   onNarrativeModeChange: (mode: 'ai' | 'base') => void;
   onOpenByokModal: () => void;
   onGenerateAi: () => void;
@@ -39,19 +52,51 @@ export function ExplorerView({
   narrativeMode,
   isByokReady,
   isGeneratingAi,
+  presetRequest = null,
+  onReturnToStory,
   onNarrativeModeChange,
   onOpenByokModal,
   onGenerateAi,
 }: ExplorerViewProps) {
   const t = UI_MESSAGES[locale];
-  const [activeTab, setActiveTab] = useState<ExplorerSubTab>('tracks');
-  const [filters, setFilters] = useState<ExplorerFilterState>(() =>
-    createDefaultExplorerFilters('global'),
+  const [appliedPresetId, setAppliedPresetId] = useState<number>(() => presetRequest?.id ?? 0);
+  const [storyContextBanner, setStoryContextBanner] = useState<LocalizedText | null>(
+    () => presetRequest?.preset.sourceLabel ?? null,
   );
+  const [activeTab, setActiveTab] = useState<ExplorerSubTab>(
+    () => presetRequest?.preset.tab ?? 'tracks',
+  );
+  const [albumFilterMode, setAlbumFilterMode] = useState<ExplorerAlbumFilterMode>(
+    () => presetRequest?.preset.albumFilterMode ?? 'all',
+  );
+  const [quadrantViewMode, setQuadrantViewMode] = useState<ExplorerQuadrantViewMode>(
+    () => presetRequest?.preset.quadrantMode ?? 'tracks',
+  );
+  const [openAlbumKey, setOpenAlbumKey] = useState<string | null>(
+    () => presetRequest?.preset.openAlbumKey ?? null,
+  );
+  const [filters, setFilters] = useState<ExplorerFilterState>(() => ({
+    ...createDefaultExplorerFilters('global'),
+    ...(presetRequest?.preset.filters ?? {}),
+  }));
   const [sort, setSort] = useState<ExplorerSortSpec>({
     field: 'popularity',
     direction: 'desc',
   });
+
+  // Apply incoming deep-link preset whenever a new Story -> Explorer jump occurs
+  if (presetRequest && presetRequest.id !== appliedPresetId) {
+    setAppliedPresetId(presetRequest.id);
+    setActiveTab(presetRequest.preset.tab ?? 'tracks');
+    setAlbumFilterMode(presetRequest.preset.albumFilterMode ?? 'all');
+    setQuadrantViewMode(presetRequest.preset.quadrantMode ?? 'tracks');
+    setOpenAlbumKey(presetRequest.preset.openAlbumKey ?? null);
+    setFilters({
+      ...createDefaultExplorerFilters('global'),
+      ...(presetRequest.preset.filters ?? {}),
+    });
+    setStoryContextBanner(presetRequest.preset.sourceLabel ?? null);
+  }
 
   // Reset scope safely if user edited/removed the selected dataset
   const effectiveScope =
@@ -80,8 +125,40 @@ export function ExplorerView({
     [analysis, effectiveFilters, sort],
   );
 
+  const savedAlbumKeys = useMemo(
+    () => new Set(analysis.globalSavedAlbums.map((album) => album.key)),
+    [analysis.globalSavedAlbums],
+  );
+
+  const savedAlbumsByKey = useMemo(
+    () => new Map(analysis.globalSavedAlbums.map((album) => [album.key, album])),
+    [analysis.globalSavedAlbums],
+  );
+
+  const filteredTrackUris = useMemo(
+    () => new Set(queryResult.filteredRows.map((row) => row.track.trackUri)),
+    [queryResult.filteredRows],
+  );
+
+  const activeAlbumDetail = useMemo(() => {
+    if (!openAlbumKey) return null;
+    return buildAlbumDetailInScope(
+      openAlbumKey,
+      scopeRows,
+      filteredTrackUris,
+      savedAlbumKeys,
+      savedAlbumsByKey,
+    );
+  }, [filteredTrackUris, openAlbumKey, savedAlbumKeys, savedAlbumsByKey, scopeRows]);
+
   const activeAiCapsules =
     narrativeMode === 'ai' && aiNarrative !== null ? aiNarrative.explorer : null;
+  const activeAiAlbumNote =
+    narrativeMode === 'ai' && aiNarrative !== null
+      ? aiNarrative.chapters.the_archive.albumShelfTake
+      : null;
+
+  const isNarrowed = queryResult.hasActiveFilters || effectiveFilters.datasetScope !== 'global';
 
   function updateFilters(patch: Partial<ExplorerFilterState>) {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -96,6 +173,13 @@ export function ExplorerView({
     setFilters((prev) => ({
       ...prev,
       artist: prev.artist === artist ? null : artist,
+    }));
+  }
+
+  function handleApplyArtistFilter(artist: string) {
+    setFilters((prev) => ({
+      ...prev,
+      artist,
     }));
   }
 
@@ -158,12 +242,20 @@ export function ExplorerView({
     });
   }
 
-  function handleSelectAlbumSearch(albumName: string) {
+  function handleViewAlbumInTracks(albumName: string) {
     setFilters({
       ...createDefaultExplorerFilters(effectiveScope),
       searchQuery: albumName,
     });
     setActiveTab('tracks');
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+
+  function handleOpenAlbumsTab(mode: ExplorerAlbumFilterMode) {
+    setAlbumFilterMode(mode);
+    setActiveTab('albums');
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: 'instant' });
     });
@@ -182,10 +274,16 @@ export function ExplorerView({
       badge: formatInteger(queryResult.filteredRows.length, locale),
     },
     {
+      id: 'albums',
+      label: t.explorer.tabAlbums,
+      icon: Disc3,
+      badge: formatInteger(queryResult.albumCounts.all, locale),
+    },
+    {
       id: 'lab',
       label: t.explorer.tabLab,
       icon: Activity,
-      badge: `${formatInteger(queryResult.filteredProfile.analyzedTracks, locale)}`,
+      badge: formatInteger(queryResult.filteredProfile.analyzedTracks, locale),
     },
     {
       id: 'rankings',
@@ -197,6 +295,44 @@ export function ExplorerView({
 
   return (
     <main id="main-content" className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-8 sm:pt-10">
+      {/* Contextual Story -> Explorer Deep-Link Banner */}
+      {storyContextBanner ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-l-2 border-[var(--accent-vermilion)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="font-mono-tabular text-[10px] uppercase tracking-[0.16em] text-[var(--accent-vermilion)]">
+              {t.explorer.fromStoryPrefix}
+            </span>
+            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+              ·
+            </span>
+            <span className="truncate text-[var(--ink-primary)]">
+              {storyContextBanner[locale]}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {onReturnToStory ? (
+              <button
+                type="button"
+                onClick={onReturnToStory}
+                className="inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)]/70"
+              >
+                <ArrowLeft className="h-3 w-3 text-[var(--accent-vermilion)]" strokeWidth={1.5} />
+                <span>{t.explorer.backToStoryCta}</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              aria-label={t.landing.dismissErrorAria}
+              onClick={() => setStoryContextBanner(null)}
+              className="cursor-pointer p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {/* Masthead */}
       <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
@@ -210,6 +346,12 @@ export function ExplorerView({
             <span>
               {formatInteger(queryResult.filteredProfile.totalTracks, locale)}{' '}
               {t.explorer.tracksCountSuffix}
+            </span>
+            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+              ·
+            </span>
+            <span>
+              {formatInteger(queryResult.albumCounts.all, locale)} {t.explorer.albumsCountSuffix}
             </span>
             <span aria-hidden="true" className="text-[var(--ink-muted)]">
               ·
@@ -287,7 +429,7 @@ export function ExplorerView({
         onResetFilters={resetFilters}
       />
 
-      {/* Explorer Sub-View Tabs */}
+      {/* Explorer Sub-View Tabs (Tracks | Albums | Acoustic Lab | Rankings) */}
       <div
         role="tablist"
         aria-label={t.explorer.tabsAria}
@@ -303,7 +445,7 @@ export function ExplorerView({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 px-3.5 py-2.5 text-xs font-medium transition-colors sm:px-4 ${
+              className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 px-3 py-2.5 text-xs font-medium transition-colors sm:px-4 ${
                 isActive
                   ? 'text-[var(--ink-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -343,15 +485,36 @@ export function ExplorerView({
             onSelectArtist={handleToggleArtist}
             onSelectGenre={handleToggleGenre}
             onSelectDecade={handleToggleDecade}
+            onOpenAlbum={setOpenAlbumKey}
+            onResetFilters={resetFilters}
+          />
+        ) : activeTab === 'albums' ? (
+          <ExplorerAlbumsTab
+            albums={queryResult.albums}
+            albumCounts={queryResult.albumCounts}
+            filterMode={albumFilterMode}
+            hasSavedAlbumsDataset={analysis.globalSavedAlbums.length > 0}
+            hasActiveFilters={queryResult.hasActiveFilters}
+            isNarrowed={isNarrowed}
+            filteredTotalTracks={queryResult.filteredProfile.totalTracks}
+            aiAlbumNote={activeAiAlbumNote}
+            baseAlbumCapsule={queryResult.baseCapsules.albums[locale]}
+            locale={locale}
+            onFilterModeChange={setAlbumFilterMode}
+            onOpenAlbum={setOpenAlbumKey}
+            onSelectArtist={handleApplyArtistFilter}
             onResetFilters={resetFilters}
           />
         ) : activeTab === 'lab' ? (
           <ExplorerAcousticLab
             result={queryResult}
             filters={effectiveFilters}
+            quadrantViewMode={quadrantViewMode}
             aiCapsules={activeAiCapsules}
             locale={locale}
+            onQuadrantViewModeChange={setQuadrantViewMode}
             onToggleQuadrant={handleToggleQuadrant}
+            onSelectArtist={handleApplyArtistFilter}
             onTogglePitchClass={handleTogglePitchClass}
             onToggleMode={handleToggleMode}
             onToggleBpmBin={handleToggleBpmBin}
@@ -366,10 +529,22 @@ export function ExplorerView({
             locale={locale}
             onSelectArtist={handleToggleArtist}
             onSelectGenre={handleToggleGenre}
-            onSelectAlbumSearch={handleSelectAlbumSearch}
+            onOpenAlbum={setOpenAlbumKey}
+            onOpenAlbumsTab={handleOpenAlbumsTab}
           />
         )}
       </div>
+
+      {/* Slide-over Album Detail Drawer (accessible from Tracks, Albums & Rankings) */}
+      <AlbumDetailDrawer
+        detail={activeAlbumDetail}
+        hasActiveFilters={queryResult.hasActiveFilters}
+        locale={locale}
+        onClose={() => setOpenAlbumKey(null)}
+        onFilterByArtist={handleApplyArtistFilter}
+        onFilterByGenre={handleToggleGenre}
+        onViewAlbumInTracks={handleViewAlbumInTracks}
+      />
     </main>
   );
 }

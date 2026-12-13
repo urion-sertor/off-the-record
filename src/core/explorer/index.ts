@@ -1,4 +1,12 @@
 export {
+  buildAlbumDetailInScope,
+  buildAlbumKey,
+  buildExplorerAlbums,
+  countExplorerAlbumFilters,
+  filterExplorerAlbums,
+  sortExplorerAlbums,
+} from './explorerAlbums';
+export {
   buildExplorerBaseCapsules,
   buildExplorerDatasetRows,
   countActiveExplorerFilters,
@@ -9,21 +17,40 @@ export {
   sortExplorerRows,
 } from './explorerEngine';
 export {
+  resolveInsightExplorerPreset,
+  resolveSpectrumExplorerPreset,
+} from './explorerPresets';
+export {
+  computeQuadrantArtistBubbles,
   computeQuadrantDensityGrid,
   extractStratifiedQuadrantPoints,
+  type QuadrantArtistBubblesOptions,
 } from './explorerVisuals';
 export type {
+  ExplorerAlbumAudioMeans,
+  ExplorerAlbumDetail,
+  ExplorerAlbumDetailTrack,
+  ExplorerAlbumFilterCounts,
+  ExplorerAlbumFilterMode,
+  ExplorerAlbumSortField,
+  ExplorerAlbumSortSpec,
+  ExplorerAlbumSummary,
   ExplorerBaseCapsules,
   ExplorerDecadeFacet,
   ExplorerFacetCount,
   ExplorerFacetOptions,
   ExplorerFilterState,
+  ExplorerNavigationPreset,
+  ExplorerQuadrantViewMode,
   ExplorerQueryResult,
   ExplorerSortDirection,
   ExplorerSortField,
   ExplorerSortSpec,
+  ExplorerSubTab,
   ExplorerTrackRow,
   NumericRangeBounds,
+  QuadrantArtistBubble,
+  QuadrantArtistBubblesResult,
   QuadrantDensityCell,
   QuadrantDensityGrid,
 } from './types';

@@ -9,10 +9,11 @@ import {
   ChevronUp,
   RotateCcw,
 } from 'lucide-react';
-import type {
-  ExplorerSortField,
-  ExplorerSortSpec,
-  ExplorerTrackRow,
+import {
+  buildAlbumKey,
+  type ExplorerSortField,
+  type ExplorerSortSpec,
+  type ExplorerTrackRow,
 } from '../../core/explorer';
 import { formatKeyModeLabel, formatShortKeyModeLabel } from '../../core/stats';
 import type { Locale } from '../../core/stories';
@@ -34,6 +35,7 @@ interface ExplorerTracksTableProps {
   onSelectArtist: (artist: string) => void;
   onSelectGenre: (genre: string) => void;
   onSelectDecade: (decade: number) => void;
+  onOpenAlbum: (albumKey: string) => void;
   onResetFilters: () => void;
 }
 
@@ -82,6 +84,7 @@ export function ExplorerTracksTable({
   onSelectArtist,
   onSelectGenre,
   onSelectDecade,
+  onOpenAlbum,
   onResetFilters,
 }: ExplorerTracksTableProps) {
   const t = UI_MESSAGES[locale];
@@ -230,7 +233,20 @@ export function ExplorerTracksTable({
                 <div className="flex justify-between gap-3">
                   <dt className="text-[var(--ink-muted)]">{t.explorer.sheetAlbum}</dt>
                   <dd className="min-w-0 truncate text-right text-[var(--ink-primary)]">
-                    {track.albumName || '—'}
+                    {track.albumName ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenAlbum(buildAlbumKey(track.albumName, track.releaseDateRaw))
+                        }
+                        aria-label={t.explorer.albumOpenAria(track.albumName)}
+                        className="max-w-full cursor-pointer truncate text-right text-[var(--ink-primary)] underline decoration-[var(--border-hairline)] underline-offset-2 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
+                      >
+                        {track.albumName}
+                      </button>
+                    ) : (
+                      '—'
+                    )}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
@@ -396,10 +412,17 @@ export function ExplorerTracksTable({
           const isExpanded = expandedUri === track.trackUri;
           return (
             <div key={track.trackUri}>
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 aria-expanded={isExpanded}
                 onClick={() => setExpandedUri(isExpanded ? null : track.trackUri)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setExpandedUri(isExpanded ? null : track.trackUri);
+                  }
+                }}
                 className={`block w-full cursor-pointer px-1 py-3.5 text-left transition-colors ${
                   isExpanded ? 'bg-[var(--bg-surface)]/75' : 'hover:bg-[var(--bg-surface)]/40'
                 }`}
@@ -414,10 +437,34 @@ export function ExplorerTracksTable({
                         </span>
                       ) : null}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-[var(--ink-secondary)]">
-                      {formatArtistsList(track.artists, locale)}
-                      {track.releaseYear ? ` · ${track.releaseYear}` : ''}
-                    </p>
+                    <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--ink-secondary)]">
+                      <span className="min-w-0 max-w-full truncate">
+                        {formatArtistsList(track.artists, locale)}
+                      </span>
+                      {track.albumName ? (
+                        <>
+                          <span aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]">
+                            ·
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={t.explorer.albumOpenAria(track.albumName)}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onOpenAlbum(buildAlbumKey(track.albumName, track.releaseDateRaw));
+                            }}
+                            className="min-w-0 max-w-full cursor-pointer truncate text-left text-[var(--ink-secondary)] underline decoration-[var(--border-hairline)] underline-offset-2 transition-colors hover:text-[var(--accent-vermilion)] hover:decoration-[var(--accent-vermilion)]"
+                          >
+                            {track.albumName}
+                          </button>
+                        </>
+                      ) : null}
+                      {track.releaseYear ? (
+                        <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-muted)]">
+                          · {track.releaseYear}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                   <span className="shrink-0 pt-0.5 text-[var(--ink-muted)]">
                     {isExpanded ? (
@@ -448,7 +495,7 @@ export function ExplorerTracksTable({
                     E {track.features.energy !== null ? formatPercent(track.features.energy, locale) : '—'}
                   </span>
                 </div>
-              </button>
+              </div>
 
               {isExpanded ? renderExpandedSheet(row) : null}
             </div>
@@ -567,7 +614,7 @@ export function ExplorerTracksTable({
                         : 'hover:bg-[var(--bg-elevated)]/65'
                     }`}
                   >
-                    <td className="max-w-[320px] py-3 pr-3">
+                    <td className="max-w-[340px] py-3 pr-3">
                       <p className="truncate font-medium text-[var(--ink-primary)]">
                         {track.trackName}
                         {track.explicit ? (
@@ -576,9 +623,29 @@ export function ExplorerTracksTable({
                           </span>
                         ) : null}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] text-[var(--ink-secondary)]">
-                        {formatArtistsList(track.artists, locale)}
-                      </p>
+                      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-[var(--ink-secondary)]">
+                        <span className="min-w-0 max-w-[56%] truncate">
+                          {formatArtistsList(track.artists, locale)}
+                        </span>
+                        {track.albumName ? (
+                          <>
+                            <span aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]">
+                              ·
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={t.explorer.albumOpenAria(track.albumName)}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onOpenAlbum(buildAlbumKey(track.albumName, track.releaseDateRaw));
+                              }}
+                              className="min-w-0 flex-1 cursor-pointer truncate text-left text-[var(--ink-muted)] underline-offset-2 transition-colors hover:text-[var(--accent-vermilion)] hover:underline"
+                            >
+                              {track.albumName}
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
                     </td>
 
                     <td className="font-mono-tabular whitespace-nowrap px-2 py-3 text-[var(--ink-secondary)]">

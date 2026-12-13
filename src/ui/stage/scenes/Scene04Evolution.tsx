@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import type { AiEvolutionChapter, AiMotionProfile } from '../../../core/ai';
+import type { ExplorerNavigationPreset } from '../../../core/explorer';
 import type { EvolutionChapterData, Locale } from '../../../core/stories';
 import {
   formatPercent,
@@ -14,16 +16,20 @@ import { AnimatedCounter, MaskedLineReveal } from '../StagePrimitives';
 
 interface Scene04EvolutionProps {
   chapter: EvolutionChapterData;
+  spotlightScopeId: string;
   aiChapter?: AiEvolutionChapter | null;
   motionProfile?: AiMotionProfile | null;
   locale: Locale;
+  onOpenExplorer: (preset?: ExplorerNavigationPreset) => void;
 }
 
 export function Scene04Evolution({
   chapter,
+  spotlightScopeId,
   aiChapter = null,
   motionProfile = null,
   locale,
+  onOpenExplorer,
 }: Scene04EvolutionProps) {
   const t = UI_MESSAGES[locale];
   const timing = getMotionTiming(motionProfile);
@@ -52,7 +58,7 @@ export function Scene04Evolution({
   return (
     <div className="mx-auto w-full max-w-5xl py-2 sm:py-4">
       <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[var(--accent-vermilion)]">
-        04 / {chapter.spec.title[locale].toUpperCase()}
+        03 / {chapter.spec.title[locale].toUpperCase()}
       </p>
 
       <MaskedLineReveal delay={0.05} motionProfile={motionProfile} className="mt-2">
@@ -174,14 +180,29 @@ export function Scene04Evolution({
                       initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.5 + idx * 0.07, duration: 0.3 }}
-                      className="flex items-baseline justify-between gap-2 py-2 text-xs"
                     >
-                      <span className="min-w-0 truncate capitalize text-[var(--ink-primary)]">
-                        {item.genre}
-                      </span>
-                      <span className="font-mono-tabular shrink-0 text-[var(--accent-vermilion)]">
-                        {formatSignedPercentagePoints(item.deltaShare, locale, 0)}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenExplorer({
+                            tab: 'tracks',
+                            filters: { datasetScope: spotlightScopeId, genre: item.genre },
+                            sourceLabel: {
+                              es: `Evolución · Género en ascenso: ${item.genre}`,
+                              en: `Evolution · Rising genre: ${item.genre}`,
+                            },
+                          })
+                        }
+                        className="group flex w-full cursor-pointer items-baseline justify-between gap-2 py-2 text-left text-xs transition-colors hover:bg-[var(--bg-surface)]/50"
+                      >
+                        <span className="min-w-0 truncate capitalize text-[var(--ink-primary)] group-hover:text-[var(--accent-vermilion)]">
+                          {item.genre}
+                        </span>
+                        <span className="font-mono-tabular inline-flex shrink-0 items-center gap-1 text-[var(--accent-vermilion)]">
+                          <span>{formatSignedPercentagePoints(item.deltaShare, locale, 0)}</span>
+                          <ArrowUpRight className="h-3 w-3 opacity-60" strokeWidth={1.5} />
+                        </span>
+                      </button>
                     </motion.li>
                   ))}
                 </ul>
@@ -200,14 +221,29 @@ export function Scene04Evolution({
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.55 + idx * 0.07, duration: 0.3 }}
-                      className="flex items-baseline justify-between gap-2 py-2 text-xs"
                     >
-                      <span className="min-w-0 truncate capitalize text-[var(--ink-primary)]">
-                        {item.genre}
-                      </span>
-                      <span className="font-mono-tabular shrink-0 text-[var(--accent-brass)]">
-                        {formatSignedPercentagePoints(item.deltaShare, locale, 0)}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenExplorer({
+                            tab: 'tracks',
+                            filters: { datasetScope: 'global', genre: item.genre },
+                            sourceLabel: {
+                              es: `Evolución · Género en retirada: ${item.genre}`,
+                              en: `Evolution · Fading genre: ${item.genre}`,
+                            },
+                          })
+                        }
+                        className="group flex w-full cursor-pointer items-baseline justify-between gap-2 py-2 text-left text-xs transition-colors hover:bg-[var(--bg-surface)]/50"
+                      >
+                        <span className="min-w-0 truncate capitalize text-[var(--ink-primary)] group-hover:text-[var(--accent-brass)]">
+                          {item.genre}
+                        </span>
+                        <span className="font-mono-tabular inline-flex shrink-0 items-center gap-1 text-[var(--accent-brass)]">
+                          <span>{formatSignedPercentagePoints(item.deltaShare, locale, 0)}</span>
+                          <ArrowUpRight className="h-3 w-3 opacity-60" strokeWidth={1.5} />
+                        </span>
+                      </button>
                     </motion.li>
                   ))}
                 </ul>
@@ -216,6 +252,26 @@ export function Scene04Evolution({
           </div>
         ) : null}
       </motion.div>
+
+      <div className="mt-5">
+        <button
+          type="button"
+          onClick={() =>
+            onOpenExplorer({
+              tab: isCrossMode ? 'rankings' : 'lab',
+              filters: { datasetScope: spotlightScopeId },
+              sourceLabel: {
+                es: 'La Evolución · Rotación principal',
+                en: 'The Evolution · Primary rotation',
+              },
+            })
+          }
+          className="font-mono-tabular inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)]/75 hover:text-[var(--accent-vermilion)]"
+        >
+          <span>{t.story.checkInExplorerCta}</span>
+          <ArrowUpRight className="h-3 w-3" strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

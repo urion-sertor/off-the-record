@@ -74,6 +74,24 @@ export interface UiMessages {
     coverAlbums: (albums: string) => string;
     coverStartReading: string;
     chapterCounter: (order: number, total: number) => string;
+    dossierModeLabel: string;
+    expressModeLabel: string;
+    launchExpressCta: string;
+    backToDossierCta: string;
+    checkInExplorerCta: string;
+    openCardsTabCta: string;
+    openArtistMapCta: string;
+    openLabCta: string;
+    openSavedAlbumsCta: string;
+    exploreUndergroundCta: string;
+    exploreMainstreamCta: string;
+    dossierSections: {
+      verdict: string;
+      contradictions: string;
+      contrast: string;
+      pulse_evolution: string;
+    };
+    pulseArchiveTitle: string;
   };
   chapter1: {
     timelineTitle: string;
@@ -198,8 +216,49 @@ export interface UiMessages {
     title: string;
     tabsAria: string;
     tabTracks: string;
+    tabAlbums: string;
     tabLab: string;
     tabRankings: string;
+    fromStoryPrefix: string;
+    backToStoryCta: string;
+    albumsFilterAria: string;
+    albumsFilterAll: string;
+    albumsFilterMulti: string;
+    albumsFilterSaved: string;
+    albumsSortLabel: string;
+    albumsSortTracks: string;
+    albumsSortPop: string;
+    albumsSortYear: string;
+    albumsSortName: string;
+    albumsSortArtist: string;
+    albumsSortBpm: string;
+    albumsSavedBadge: string;
+    albumsEmptyTitle: string;
+    albumsEmptySavedBody: string;
+    albumsEmptyMultiBody: string;
+    albumsEmptyBody: string;
+    albumsViewAllCta: string;
+    albumDrawerCloseAria: string;
+    albumDrawerEyebrow: string;
+    albumDrawerDnaTitle: string;
+    albumDrawerTracklistTitle: string;
+    albumDrawerFilterByAlbum: string;
+    albumDrawerFilterByArtist: string;
+    albumDrawerMatchesFilterBadge: string;
+    albumDrawerPartialFilterNote: (matching: string, total: string) => string;
+    albumOpenAria: (albumName: string) => string;
+    quadrantModeAria: string;
+    quadrantModeTracks: string;
+    quadrantModeArtists: string;
+    quadrantArtistInspectorTitle: string;
+    quadrantArtistInspectPrompt: string;
+    quadrantArtistFilterCta: (artist: string) => string;
+    quadrantArtistTracksLabel: string;
+    quadrantArtistAlbumsLabel: string;
+    quadrantArtistTopTrackLabel: string;
+    quadrantArtistsFooter: (shown: string, total: string, minTracks: number) => string;
+    quadrantArtistsZoomFooter: (quadrantLabel: string, shown: string) => string;
+    quadrantArtistsEmpty: string;
     filtersSectionAria: string;
     filterDataset: string;
     scopeGlobalOption: (tracks: string) => string;
@@ -466,6 +525,24 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       coverAlbums: (albums) => `${albums} discos completos`,
       coverStartReading: 'Empezar lectura',
       chapterCounter: (order, total) => `0${order} / 0${total}`,
+      dossierModeLabel: 'Dossier',
+      expressModeLabel: 'Express',
+      launchExpressCta: 'Modo Express (5 escenas)',
+      backToDossierCta: 'Ver Dossier completo',
+      checkInExplorerCta: 'Comprobar en Explorador',
+      openCardsTabCta: 'Exportar tarjetas PNG',
+      openArtistMapCta: 'Mapa de artistas',
+      openLabCta: 'Abrir Laboratorio',
+      openSavedAlbumsCta: 'Ver discos guardados',
+      exploreUndergroundCta: 'Ver underground (<30)',
+      exploreMainstreamCta: 'Ver mainstream (70+)',
+      dossierSections: {
+        verdict: 'Veredicto',
+        contradictions: 'Contradicciones',
+        contrast: 'Contraste',
+        pulse_evolution: 'Pulso y Evolución',
+      },
+      pulseArchiveTitle: 'Pulso acústico y archivo',
     },
     chapter1: {
       timelineTitle: 'Cuándo entró tu música',
@@ -623,8 +700,57 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       title: 'Inspecciona cada pista, tonalidad y cifra',
       tabsAria: 'Secciones del Explorador',
       tabTracks: 'Pistas',
+      tabAlbums: 'Álbumes',
       tabLab: 'Laboratorio Acústico',
       tabRankings: 'Rankings',
+      fromStoryPrefix: 'Desde Story',
+      backToStoryCta: 'Volver a Story',
+      albumsFilterAria: 'Filtros rápidos de álbumes',
+      albumsFilterAll: 'Todos',
+      albumsFilterMulti: '≥ 3 pistas',
+      albumsFilterSaved: 'Guardados',
+      albumsSortLabel: 'Ordenar álbumes',
+      albumsSortTracks: 'Más pistas',
+      albumsSortPop: 'Popularidad',
+      albumsSortYear: 'Año',
+      albumsSortName: 'Álbum (A–Z)',
+      albumsSortArtist: 'Artista',
+      albumsSortBpm: 'BPM medio',
+      albumsSavedBadge: 'Guardado',
+      albumsEmptyTitle: 'No hay álbumes en esta vista',
+      albumsEmptySavedBody:
+        'Sube tu archivo Saved Albums desde Archivos para ver aquí tus discos completos guardados.',
+      albumsEmptyMultiBody:
+        'Ningún álbum alcanza 3 o más pistas con los filtros activos. Cambia a "Todos" o limpia filtros.',
+      albumsEmptyBody:
+        'Prueba a ajustar la búsqueda o limpiar alguno de los filtros activos.',
+      albumsViewAllCta: 'Abrir pestaña Álbumes',
+      albumDrawerCloseAria: 'Cerrar ficha de álbum',
+      albumDrawerEyebrow: 'FICHA DE ÁLBUM · ADN ACÚSTICO',
+      albumDrawerDnaTitle: 'ADN ACÚSTICO DEL DISCO',
+      albumDrawerTracklistTitle: 'PISTAS EN TU BIBLIOTECA',
+      albumDrawerFilterByAlbum: 'Ver pistas en tabla',
+      albumDrawerFilterByArtist: 'Filtrar artista',
+      albumDrawerMatchesFilterBadge: 'En filtro',
+      albumDrawerPartialFilterNote: (matching, total) =>
+        `Mostrando las ${total} pistas del disco en este scope (${matching} coinciden con los filtros activos).`,
+      albumOpenAria: (albumName) => `Abrir ficha del álbum ${albumName}`,
+      quadrantModeAria: 'Modo del cuadrante emocional',
+      quadrantModeTracks: 'Pistas',
+      quadrantModeArtists: 'Artistas',
+      quadrantArtistInspectorTitle: 'INSPECTOR DE ARTISTA',
+      quadrantArtistInspectPrompt:
+        'Pasa el ratón o pulsa una burbuja para ver la media acústica del artista y saltar a sus canciones.',
+      quadrantArtistFilterCta: (artist) => `Filtrar por ${artist}`,
+      quadrantArtistTracksLabel: 'Pistas',
+      quadrantArtistAlbumsLabel: 'Álbumes',
+      quadrantArtistTopTrackLabel: 'Tema destacado',
+      quadrantArtistsFooter: (shown, total, minTracks) =>
+        `Proyectando ${shown} de ${total} artistas en su media acústica (≥ ${minTracks} ${minTracks === 1 ? 'pista' : 'pistas'}). Tamaño = nº de canciones · Doble clic filtra al instante.`,
+      quadrantArtistsZoomFooter: (quadrantLabel, shown) =>
+        `Zoom ×4 en ${quadrantLabel} · ${shown} artistas cuya media real cae en este cuadrante.`,
+      quadrantArtistsEmpty:
+        'No hay artistas con centro acústico dentro de esta selección o cuadrante.',
       filtersSectionAria: 'Filtros del Explorador',
       filterDataset: 'Dataset de origen',
       scopeGlobalOption: (tracks) => `Biblioteca global (${tracks})`,
@@ -905,6 +1031,24 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       coverAlbums: (albums) => `${albums} full albums`,
       coverStartReading: 'Begin reading',
       chapterCounter: (order, total) => `0${order} / 0${total}`,
+      dossierModeLabel: 'Dossier',
+      expressModeLabel: 'Express',
+      launchExpressCta: 'Express mode (5 scenes)',
+      backToDossierCta: 'Open full Dossier',
+      checkInExplorerCta: 'Verify in Explorer',
+      openCardsTabCta: 'Export PNG cards',
+      openArtistMapCta: 'Artist map',
+      openLabCta: 'Open Acoustic Lab',
+      openSavedAlbumsCta: 'View saved albums',
+      exploreUndergroundCta: 'View underground (<30)',
+      exploreMainstreamCta: 'View mainstream (70+)',
+      dossierSections: {
+        verdict: 'Verdict',
+        contradictions: 'Contradictions',
+        contrast: 'Contrast',
+        pulse_evolution: 'Pulse & Evolution',
+      },
+      pulseArchiveTitle: 'Sonic pulse & archive',
     },
     chapter1: {
       timelineTitle: 'When your music arrived',
@@ -1062,8 +1206,56 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
       title: 'Inspect every track, key, and number',
       tabsAria: 'Explorer sections',
       tabTracks: 'Tracks',
+      tabAlbums: 'Albums',
       tabLab: 'Acoustic Lab',
       tabRankings: 'Rankings',
+      fromStoryPrefix: 'From Story',
+      backToStoryCta: 'Back to Story',
+      albumsFilterAria: 'Album quick filters',
+      albumsFilterAll: 'All',
+      albumsFilterMulti: '≥ 3 tracks',
+      albumsFilterSaved: 'Saved',
+      albumsSortLabel: 'Sort albums',
+      albumsSortTracks: 'Most tracks',
+      albumsSortPop: 'Popularity',
+      albumsSortYear: 'Year',
+      albumsSortName: 'Album (A–Z)',
+      albumsSortArtist: 'Artist',
+      albumsSortBpm: 'Mean BPM',
+      albumsSavedBadge: 'Saved',
+      albumsEmptyTitle: 'No albums in this view',
+      albumsEmptySavedBody:
+        'Upload your Saved Albums CSV from Files to browse your saved full-length records here.',
+      albumsEmptyMultiBody:
+        'No album reaches 3 or more tracks under the active filters. Switch to "All" or clear filters.',
+      albumsEmptyBody: 'Try broadening your search or clearing one of the active filters.',
+      albumsViewAllCta: 'Open Albums tab',
+      albumDrawerCloseAria: 'Close album sheet',
+      albumDrawerEyebrow: 'ALBUM SHEET · ACOUSTIC DNA',
+      albumDrawerDnaTitle: 'ALBUM ACOUSTIC DNA',
+      albumDrawerTracklistTitle: 'TRACKS IN YOUR LIBRARY',
+      albumDrawerFilterByAlbum: 'View in tracks table',
+      albumDrawerFilterByArtist: 'Filter artist',
+      albumDrawerMatchesFilterBadge: 'Matches filter',
+      albumDrawerPartialFilterNote: (matching, total) =>
+        `Showing all ${total} tracks from this album in the current scope (${matching} match your active filters).`,
+      albumOpenAria: (albumName) => `Open album sheet for ${albumName}`,
+      quadrantModeAria: 'Emotional quadrant view mode',
+      quadrantModeTracks: 'Tracks',
+      quadrantModeArtists: 'Artists',
+      quadrantArtistInspectorTitle: 'ARTIST INSPECTOR',
+      quadrantArtistInspectPrompt:
+        'Hover or tap any artist bubble to inspect their mean acoustic DNA and jump to their tracks.',
+      quadrantArtistFilterCta: (artist) => `Filter by ${artist}`,
+      quadrantArtistTracksLabel: 'Tracks',
+      quadrantArtistAlbumsLabel: 'Albums',
+      quadrantArtistTopTrackLabel: 'Top cut',
+      quadrantArtistsFooter: (shown, total, minTracks) =>
+        `Plotting ${shown} of ${total} artists at their mean acoustic center (≥ ${minTracks} ${minTracks === 1 ? 'track' : 'tracks'}). Size = track count · Double-click filters instantly.`,
+      quadrantArtistsZoomFooter: (quadrantLabel, shown) =>
+        `4× zoom on ${quadrantLabel} · ${shown} artists whose real acoustic center sits in this quadrant.`,
+      quadrantArtistsEmpty:
+        'No artists have their mean acoustic center inside this selection or quadrant.',
       filtersSectionAria: 'Explorer filters',
       filterDataset: 'Source dataset',
       scopeGlobalOption: (tracks) => `Global library (${tracks})`,

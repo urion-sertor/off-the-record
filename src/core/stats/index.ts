@@ -7,6 +7,8 @@ export {
   formatKeyModeLabel,
   formatPitchClassName,
   formatShortKeyModeLabel,
+  isValidMode,
+  isValidPitchClass,
   QUADRANT_LABELS,
 } from './musicTheory';
 export {

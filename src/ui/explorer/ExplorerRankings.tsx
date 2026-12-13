@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, Disc3, Info } from 'lucide-react';
 import type { AiExplorerCapsules } from '../../core/ai';
-import type { ExplorerFilterState, ExplorerQueryResult } from '../../core/explorer';
+import type {
+  ExplorerAlbumFilterMode,
+  ExplorerFilterState,
+  ExplorerQueryResult,
+} from '../../core/explorer';
 import type { Locale } from '../../core/stories';
 import { formatInteger, formatPercent } from '../i18n/formatters';
 import { UI_MESSAGES } from '../i18n/messages';
@@ -14,7 +18,8 @@ interface ExplorerRankingsProps {
   locale: Locale;
   onSelectArtist: (artist: string) => void;
   onSelectGenre: (genre: string) => void;
-  onSelectAlbumSearch: (albumName: string) => void;
+  onOpenAlbum: (albumKey: string) => void;
+  onOpenAlbumsTab: (mode: ExplorerAlbumFilterMode) => void;
 }
 
 const INITIAL_LIMIT = 20;
@@ -26,7 +31,8 @@ export function ExplorerRankings({
   locale,
   onSelectArtist,
   onSelectGenre,
-  onSelectAlbumSearch,
+  onOpenAlbum,
+  onOpenAlbumsTab,
 }: ExplorerRankingsProps) {
   const t = UI_MESSAGES[locale];
   const { filteredProfile, baseCapsules } = result;
@@ -286,12 +292,22 @@ export function ExplorerRankings({
             </h2>
           </div>
 
-          {savedAlbums ? (
-            <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
-              {formatInteger(savedAlbums.totalAlbums, locale)} {t.explorer.albumsCountSuffix} ·{' '}
-              {formatInteger(savedAlbums.totalAlbumTracks, locale)} {t.explorer.tracksCountSuffix}
-            </span>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-3">
+            {savedAlbums ? (
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
+                {formatInteger(savedAlbums.totalAlbums, locale)} {t.explorer.albumsCountSuffix} ·{' '}
+                {formatInteger(savedAlbums.totalAlbumTracks, locale)} {t.explorer.tracksCountSuffix}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => onOpenAlbumsTab(savedAlbums ? 'saved' : 'all')}
+              className="font-mono-tabular inline-flex cursor-pointer items-center gap-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] uppercase tracking-wider text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-vermilion)]/70"
+            >
+              <span>{t.explorer.albumsViewAllCta}</span>
+              <ArrowRight className="h-3 w-3 text-[var(--accent-vermilion)]" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
 
         {savedAlbums && savedAlbums.albums.length > 0 ? (
@@ -301,7 +317,8 @@ export function ExplorerRankings({
                 <li key={album.key}>
                   <button
                     type="button"
-                    onClick={() => onSelectAlbumSearch(album.albumName)}
+                    aria-label={t.explorer.albumOpenAria(album.albumName)}
+                    onClick={() => onOpenAlbum(album.key)}
                     className="group flex w-full cursor-pointer items-center justify-between gap-4 px-1.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface)]/65"
                   >
                     <div className="flex min-w-0 items-baseline gap-3">

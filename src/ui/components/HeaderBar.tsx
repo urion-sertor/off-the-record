@@ -1,18 +1,16 @@
 import { BookOpen, Compass, Disc3, FolderInput, ImageDown, KeyRound, Loader2 } from 'lucide-react';
-import type { Locale, StoryChapterId } from '../../core/stories';
+import type { Locale } from '../../core/stories';
 import { UI_MESSAGES } from '../i18n/messages';
 
-export type ActiveChapterId = StoryChapterId;
+export type DossierSectionId = 'verdict' | 'contradictions' | 'contrast' | 'pulse_evolution';
 export type AppView = 'landing' | 'story' | 'explorer' | 'cards';
 export type ByokHeaderStatus = 'base' | 'ready' | 'loading' | 'active';
 
-const NAV_CHAPTERS: ReadonlyArray<{ id: ActiveChapterId; code: string }> = [
-  { id: 'the_archive', code: '01' },
-  { id: 'sonic_dna', code: '02' },
-  { id: 'the_contrast', code: '03' },
-  { id: 'the_evolution', code: '04' },
-  { id: 'the_verdict', code: '05' },
-  { id: 'share_cards', code: '06' },
+const DOSSIER_NAV_SECTIONS: ReadonlyArray<{ id: DossierSectionId; code: string }> = [
+  { id: 'verdict', code: '01' },
+  { id: 'contradictions', code: '02' },
+  { id: 'contrast', code: '03' },
+  { id: 'pulse_evolution', code: '04' },
 ];
 
 interface HeaderBarProps {
@@ -20,9 +18,9 @@ interface HeaderBarProps {
   onLocaleChange: (locale: Locale) => void;
   view: AppView;
   hasAnalysis: boolean;
-  showScrollChapterNav: boolean;
+  showDossierSectionNav: boolean;
   datasetCount: number;
-  activeChapter: ActiveChapterId;
+  activeSection: DossierSectionId;
   scrollProgress: number;
   byokStatus: ByokHeaderStatus;
   onSelectView: (view: Exclude<AppView, 'landing'>) => void;
@@ -35,9 +33,9 @@ export function HeaderBar({
   onLocaleChange,
   view,
   hasAnalysis,
-  showScrollChapterNav,
+  showDossierSectionNav,
   datasetCount,
-  activeChapter,
+  activeSection,
   scrollProgress,
   byokStatus,
   onSelectView,
@@ -245,20 +243,20 @@ export function HeaderBar({
         </nav>
       ) : null}
 
-      {/* Scroll Mode Chapter Sub-Rail (01..06) + Reading Progress */}
-      {view === 'story' && showScrollChapterNav ? (
+      {/* Dossier Section Sub-Rail (01..04) + Reading Progress */}
+      {view === 'story' && showDossierSectionNav ? (
         <>
           <nav
             aria-label={t.nav.chaptersAria}
             className="hidden border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 lg:block"
           >
             <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-8 py-1.5">
-              {NAV_CHAPTERS.map((chapter) => {
-                const isActive = activeChapter === chapter.id;
+              {DOSSIER_NAV_SECTIONS.map((section) => {
+                const isActive = activeSection === section.id;
                 return (
                   <a
-                    key={chapter.id}
-                    href={`#${chapter.id}`}
+                    key={section.id}
+                    href={`#dossier-${section.id}`}
                     aria-current={isActive ? 'location' : undefined}
                     className={`inline-flex items-baseline gap-1.5 px-2.5 py-0.5 text-[11px] transition-colors ${
                       isActive
@@ -271,9 +269,9 @@ export function HeaderBar({
                         isActive ? 'text-[var(--accent-vermilion)]' : 'text-[var(--ink-muted)]'
                       }`}
                     >
-                      {chapter.code}
+                      {section.code}
                     </span>
-                    <span>{t.shortChapters[chapter.id]}</span>
+                    <span>{t.story.dossierSections[section.id]}</span>
                   </a>
                 );
               })}
