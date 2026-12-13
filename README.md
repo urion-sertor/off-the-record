@@ -137,3 +137,11 @@ npm run build
 - [SPEC.md](./SPEC.md) — V1 product specification, Exportify `WHEN / THEN` parser rules, and BYOK privacy contract.
 - [DESIGN.md](./DESIGN.md) — Visual tokens, typography scale, and anti-AI-slop design principles.
 - [SLICES.md](./SLICES.md) — Vertical delivery roadmap (`S-01` through `S-06`).
+
+---
+
+## License
+
+Copyright © 2026 Oriol Torres (`urion-sertor`). **All Rights Reserved.**
+
+This repository is public strictly as a technical portfolio and engineering case study. You may read the source code, architecture, and tests, but no license is granted to copy, modify, redistribute, or use this software or its assets commercially without explicit written permission.

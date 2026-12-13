@@ -137,3 +137,11 @@ npm run build
 - [SPEC.md](./SPEC.md) — Especificación V1, reglas `WHEN / THEN` del parser Exportify y contrato de privacidad BYOK.
 - [DESIGN.md](./DESIGN.md) — Tokens visuales, sistema tipográfico y principios anti-*AI-slop*.
 - [SLICES.md](./SLICES.md) — Hoja de ruta vertical (`S-01` a `S-06`).
+
+---
+
+## Licencia
+
+Copyright © 2026 Oriol Torres (`urion-sertor`). **Todos los derechos reservados (*All Rights Reserved*).**
+
+Este repositorio es público únicamente como pieza de portfolio técnico y caso de estudio. Puedes revisar el código fuente, la arquitectura y los tests, pero no se concede licencia para copiar, modificar, redistribuir ni utilizar comercialmente este software sin autorización expresa por escrito.
