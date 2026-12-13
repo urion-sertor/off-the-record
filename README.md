@@ -4,7 +4,7 @@
 > 100% client-side musical storytelling, acoustic DNA analysis, interactive album/track Explorer, high-res `1080×1920` PNG share cards, and optional **BYOK (*Bring Your Own Key*)** AI editorial narratives built from [Exportify](https://exportify.net/) CSVs.
 
 **Language:** English · [Leer en Español](./README.es.md)  
-**Live Demo:** _Cloudflare Pages URL pending final deploy_ (`1-click sample library included — no Spotify login or API key required`)
+**Live Demo:** [off-the-record.urion-sertor.workers.dev](https://off-the-record.urion-sertor.workers.dev/) (`1-click sample library included — no Spotify login or API key required`)
 
 ![Off The Record — Story Dossier](./docs/screenshots/story-dossier-desktop.png)
 
@@ -110,7 +110,7 @@ Real Exportify CSVs contain subtle data traps that silently break naive parsers.
 | **Charts & Motion** | Custom interactive SVG (Valence × Energy Quadrant & Artist Centroids), Recharts, Framer Motion |
 | **PNG Export & Fonts** | `html-to-image`, `@fontsource` (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`), `lucide-react` |
 | **Testing & Security** | Vitest (70 unit & contract tests), ESLint architecture rules, GitHub Actions CI + Gitleaks |
-| **Hosting** | Cloudflare Pages (`public/_headers` CSP & immutable asset caching) |
+| **Hosting** | Cloudflare Workers Static Assets / Pages (`public/_headers` CSP & immutable asset caching) |
 
 ---
 

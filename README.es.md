@@ -4,7 +4,7 @@
 > Aplicación web 100 % *client-side* de *storytelling* musical, análisis de ADN acústico, Explorador interactivo de pistas/álbumes, tarjetas PNG verticales `1080×1920` y narrativa editorial opcional **BYOK (*Bring Your Own Key*)** a partir de CSVs de [Exportify](https://exportify.net/).
 
 **Idioma:** Español · [Read in English](./README.md)  
-**Demo en vivo:** _URL de Cloudflare Pages pendiente de despliegue final_ (`incluye biblioteca de ejemplo en 1 clic — sin login de Spotify ni API Key`)
+**Demo en vivo:** [off-the-record.urion-sertor.workers.dev](https://off-the-record.urion-sertor.workers.dev/) (`incluye biblioteca de ejemplo en 1 clic — sin login de Spotify ni API Key`)
 
 ![Off The Record — Dossier Editorial](./docs/screenshots/story-dossier-desktop.png)
 
@@ -110,7 +110,7 @@ Los CSV reales de Exportify contienen casos borde que rompen parsers ingenuos. C
 | **Gráficas y Movimiento** | SVG interactivo propio (Cuadrante *Valence × Energy* y Centroides de Artistas), Recharts, Framer Motion |
 | **Exportación PNG y Fuentes** | `html-to-image`, `@fontsource` (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`), `lucide-react` |
 | **Tests y Seguridad** | Vitest (70 tests unitarios y de contrato), reglas de arquitectura ESLint, GitHub Actions CI + Gitleaks |
-| **Despliegue** | Cloudflare Pages (`public/_headers` con CSP y caché inmutable de assets) |
+| **Despliegue** | Cloudflare Workers Static Assets / Pages (`public/_headers` con CSP y caché inmutable de assets) |
 
 ---
 
