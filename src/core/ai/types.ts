@@ -119,7 +119,7 @@ export interface AiProviderCatalogEntry {
   id: AiProviderId;
   label: string;
   shortLabel: string;
-  keyPlaceholder: string;
+  keyPlaceholder: LocalizedText;
   keyDocsUrl: string;
   defaultModel: string;
   presets: readonly AiProviderModelPreset[];

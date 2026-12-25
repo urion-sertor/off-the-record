@@ -166,13 +166,43 @@ describe('Explorer pure core engine', () => {
     });
     expect(byKeyAndMode.map((r) => r.track.trackUri)).toEqual(['spotify:track:5']);
 
-    // BPM bounds exclude 0-BPM skits
+    // BPM bounds exclude 0-BPM skits and match histogram integer edges accurately for fractional tempos
     const byBpm = filterExplorerRows(rows, {
       ...createDefaultExplorerFilters(),
       bpmMin: 90,
       bpmMax: 135,
     });
     expect(byBpm.map((r) => r.track.trackUri)).toEqual(['spotify:track:1', 'spotify:track:5']);
+
+    const fractionalCsv = [
+      HEADER,
+      'spotify:track:f1,IF1,Under80,A,Art,2024,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.5,0.5,0,-6,1,0.04,0.2,0,0.1,0.5,79.462,4',
+      'spotify:track:f2,IF2,At80,A,Art,2024,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.5,0.5,0,-6,1,0.04,0.2,0,0.1,0.5,80.0,4',
+      'spotify:track:f3,IF3,TopOf99,A,Art,2024,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.5,0.5,0,-6,1,0.04,0.2,0,0.1,0.5,99.914,4',
+      'spotify:track:f4,IF4,At100,A,Art,2024,180000,50,false,,2024-01-01T00:00:00Z,pop,L,0.5,0.5,0,-6,1,0.04,0.2,0,0.1,0.5,100.0,4',
+    ].join('\n');
+    const fracDataset = parseRequired(fractionalCsv, 'frac.csv', 'primary');
+    const fracAnalysis = analyzeLibrary([fracDataset]);
+    expect(fracAnalysis.ok).toBe(true);
+    if (fracAnalysis.ok) {
+      const fracRows = buildExplorerDatasetRows(fracAnalysis.analysis, 'global');
+      const under80 = filterExplorerRows(fracRows, {
+        ...createDefaultExplorerFilters(),
+        bpmMin: null,
+        bpmMax: 79,
+      });
+      expect(under80.map((r) => r.track.trackUri)).toEqual(['spotify:track:f1']);
+
+      const band80to99 = filterExplorerRows(fracRows, {
+        ...createDefaultExplorerFilters(),
+        bpmMin: 80,
+        bpmMax: 99,
+      });
+      expect(band80to99.map((r) => r.track.trackUri)).toEqual([
+        'spotify:track:f2',
+        'spotify:track:f3',
+      ]);
+    }
 
     // Popularity bounds exclude tracks with null popularity
     const byPop = filterExplorerRows(rows, {

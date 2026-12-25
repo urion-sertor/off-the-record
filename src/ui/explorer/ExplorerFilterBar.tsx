@@ -402,11 +402,12 @@ export function ExplorerFilterBar({
               <button
                 type="button"
                 aria-pressed={filters.explicitOnly}
+                title={locale === 'es' ? 'Solo pistas explícitas' : 'Explicit tracks only'}
                 onClick={() => onUpdateFilters({ explicitOnly: !filters.explicitOnly })}
-                className={`font-mono-tabular cursor-pointer px-1.5 text-[10px] uppercase tracking-wider transition-colors ${
+                className={`font-mono-tabular cursor-pointer border px-1.5 text-[10px] uppercase tracking-wider transition-colors ${
                   filters.explicitOnly
-                    ? 'bg-[var(--accent-vermilion)] text-[var(--bg-canvas)]'
-                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    ? 'border-[var(--accent-vermilion)] bg-[var(--accent-vermilion)] text-[var(--bg-canvas)]'
+                    : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 E

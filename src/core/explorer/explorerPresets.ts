@@ -129,6 +129,16 @@ export function resolveInsightExplorerPreset(
   }
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesWholePhrase(haystack: string, needle: string): boolean {
+  if (needle.length < 3) return false;
+  const pattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(needle)}(?:$|[^a-z0-9])`);
+  return pattern.test(haystack);
+}
+
 export function resolveSpectrumExplorerPreset(
   spectrum: AiContradictionSpectrum,
   analysis: LibraryAnalysis,
@@ -147,7 +157,7 @@ export function resolveSpectrumExplorerPreset(
   ];
   for (const artist of candidateArtists) {
     const normArtist = normalizeText(artist.name);
-    if (normArtist.length >= 3 && combined.includes(normArtist)) {
+    if (matchesWholePhrase(combined, normArtist)) {
       return {
         tab: 'tracks',
         filters: {
@@ -165,7 +175,14 @@ export function resolveSpectrumExplorerPreset(
       combined,
     )
   ) {
-    const leanMainstream = spectrum.balanceRatio >= 65 && !combined.includes('underground');
+    const normLeft = normalizeText(spectrum.leftPole);
+    const normRight = normalizeText(spectrum.rightPole);
+    const rightIsUnderground = /\b(underground|sotano|basement|oculto|niche)\b/.test(normRight);
+    const leftIsMainstream = /\b(mainstream|estadio|arena|hit)\b/.test(normLeft);
+    const leanMainstream =
+      rightIsUnderground || leftIsMainstream
+        ? spectrum.balanceRatio <= 35
+        : spectrum.balanceRatio >= 65;
     return {
       tab: 'tracks',
       filters: {
@@ -251,7 +268,7 @@ export function resolveSpectrumExplorerPreset(
   ];
   for (const genre of candidateGenres) {
     const normGenre = normalizeText(genre);
-    if (normGenre.length >= 3 && combined.includes(normGenre)) {
+    if (matchesWholePhrase(combined, normGenre)) {
       return {
         tab: 'tracks',
         filters: {

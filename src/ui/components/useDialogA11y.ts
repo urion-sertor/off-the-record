@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -28,6 +28,12 @@ export function useDialogA11y(
   containerRef: RefObject<HTMLElement | null>,
   onClose: () => void,
 ): void {
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -48,7 +54,7 @@ export function useDialogA11y(
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -87,5 +93,5 @@ export function useDialogA11y(
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [containerRef, isOpen, onClose]);
+  }, [containerRef, isOpen]);
 }

@@ -230,7 +230,14 @@ export function filterExplorerRows(
       const tempo = track.features.tempo;
       if (tempo === null || tempo <= 0) return false;
       if (filters.bpmMin !== null && tempo < filters.bpmMin) return false;
-      if (filters.bpmMax !== null && tempo > filters.bpmMax) return false;
+      if (filters.bpmMax !== null) {
+        // Integer BPM upper bounds (e.g. 79 or 99 from histogram bins or numeric inputs)
+        // match Spotify's fractional tempos up to `< bpmMax + 1` (e.g. 79.46 BPM in `<80`).
+        const exceedsMax = Number.isInteger(filters.bpmMax)
+          ? tempo >= filters.bpmMax + 1
+          : tempo > filters.bpmMax;
+        if (exceedsMax) return false;
+      }
     }
 
     if (hasPopFilter) {

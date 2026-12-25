@@ -14,8 +14,12 @@ function detectPopularitySplit(spotlight: DatasetStatsProfile): StoryInsight | n
   const spread = maxTrack.value - minTrack.value;
   if (spread < 35) return null;
 
-  const minArtist = minTrack.primaryArtist || minTrack.artists[0] || 'Unknown';
-  const maxArtist = maxTrack.primaryArtist || maxTrack.artists[0] || 'Unknown';
+  const minArtistRaw = minTrack.primaryArtist || minTrack.artists[0] || '';
+  const maxArtistRaw = maxTrack.primaryArtist || maxTrack.artists[0] || '';
+  const minArtistEs = minArtistRaw || 'artista desconocido';
+  const maxArtistEs = maxArtistRaw || 'artista desconocido';
+  const minArtistEn = minArtistRaw || 'Unknown';
+  const maxArtistEn = maxArtistRaw || 'Unknown';
 
   return {
     id: 'popularity-split',
@@ -33,8 +37,8 @@ function detectPopularitySplit(spotlight: DatasetStatsProfile): StoryInsight | n
           : `Wide cultural range (${spread} points)`,
     },
     detail: {
-      es: `En la misma lista conviven "${minTrack.trackName}" de ${minArtist} (${minTrack.value}/100) y "${maxTrack.trackName}" de ${maxArtist} (${maxTrack.value}/100). No escuchas por estatus: escuchas por impulso.`,
-      en: `"${minTrack.trackName}" by ${minArtist} (${minTrack.value}/100) shares the same room as "${maxTrack.trackName}" by ${maxArtist} (${maxTrack.value}/100). You do not listen for clout—you follow the hook.`,
+      es: `En la misma lista conviven "${minTrack.trackName}" de ${minArtistEs} (${minTrack.value}/100) y "${maxTrack.trackName}" de ${maxArtistEs} (${maxTrack.value}/100). No escuchas por estatus: escuchas por impulso.`,
+      en: `"${minTrack.trackName}" by ${minArtistEn} (${minTrack.value}/100) shares the same room as "${maxTrack.trackName}" by ${maxArtistEn} (${maxTrack.value}/100). You do not listen for clout—you follow the hook.`,
     },
     evidence: {
       minPopularity: minTrack.value,

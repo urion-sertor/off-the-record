@@ -66,6 +66,7 @@ async function executeJsonPost(
   assertOutboundAiPrivacy(prompt.payload, serializedBody);
 
   let response: Response;
+  let rawBody: string;
   try {
     response = await fetchImpl(url, {
       method: 'POST',
@@ -73,6 +74,7 @@ async function executeJsonPost(
       body: serializedBody,
       signal,
     });
+    rawBody = await response.text();
   } catch (error) {
     return {
       ok: false,
@@ -80,7 +82,6 @@ async function executeJsonPost(
     };
   }
 
-  const rawBody = await response.text();
   if (!response.ok) {
     return {
       ok: false,
