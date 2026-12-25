@@ -1,6 +1,6 @@
 # SLICES.md — Plan de Entrega Vertical (V1)
 
-> **Regla operativa (`ROADMAP_PROYECTOS.md`):** `1 slice = 1 sesión limpia`. Ningún slice visual se construye saltándose el contrato de `src/core/`, y el TDD (`Vitest`) es obligatorio en lógica pura pero **no** en CSS, layout, Framer Motion ni exportación PNG.
+> **Regla operativa:** `1 slice = 1 sesión limpia`. Ningún slice visual se construye saltándose el contrato de `src/core/`, y el TDD (`Vitest`) es obligatorio en lógica pura pero **no** en CSS, layout, Framer Motion ni exportación PNG.
 
 ---
 

@@ -1,12 +1,34 @@
-# Off The Record
+<p align="center">
+  <img src="public/favicon.svg" alt="Off The Record Vinyl Groove Logo" width="84" height="84" />
+</p>
 
-> **Your music story, measured with precision and zero fluff.**  
-> 100% client-side musical storytelling, acoustic DNA analysis, interactive album/track Explorer, high-res `1080×1920` PNG share cards, and optional **BYOK (*Bring Your Own Key*)** AI editorial narratives built from [Exportify](https://exportify.net/) CSVs.
+<h1 align="center">OFF THE RECORD</h1>
 
-**Language:** English · [Leer en Español](./README.es.md)  
-**Live Demo:** [off-the-record.urion-sertor.workers.dev](https://off-the-record.urion-sertor.workers.dev/) (`1-click sample library included — no Spotify login or API key required`)
+<p align="center">
+  <strong>Your music story, measured with precision and zero fluff.</strong><br/>
+  100% client-side musical storytelling, acoustic DNA analysis, interactive Explorer, <code>1080×1920</code> PNG share cards &amp; optional <strong>BYOK</strong> AI narratives from <a href="https://exportify.net/">Exportify</a> CSVs.
+</p>
 
-![Off The Record — Story Dossier](./docs/screenshots/story-dossier-desktop.png)
+<p align="center">
+  <strong>English</strong> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <a href="https://off-the-record.urion-sertor.workers.dev/"><img src="https://img.shields.io/badge/Live%20Demo-1--Click%20Sample%20Library-E2583E?style=flat-square&labelColor=0D0C0B&color=E2583E" alt="Live Demo" /></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-Tests%20%7C%20Build%20%7C%20Gitleaks-629C7A?style=flat-square&labelColor=0D0C0B&color=629C7A" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Client--Side-9C9488?style=flat-square&labelColor=0D0C0B&color=9C9488" alt="100% Client-Side" />
+  <img src="https://img.shields.io/badge/AI%20Mode-Optional%20BYOK-C8A25A?style=flat-square&labelColor=0D0C0B&color=C8A25A" alt="Optional BYOK AI" />
+</p>
+
+<p align="center">
+  <strong>Live Demo:</strong> <a href="https://off-the-record.urion-sertor.workers.dev/">off-the-record.urion-sertor.workers.dev</a> · <sub>no Spotify login or API key required</sub>
+</p>
+
+---
+
+<p align="center">
+  <img src="docs/screenshots/story-dossier-desktop.png" alt="Off The Record — Story Dossier" width="100%" />
+</p>
 
 ---
 

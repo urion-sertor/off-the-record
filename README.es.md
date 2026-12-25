@@ -1,12 +1,34 @@
-# Off The Record
+<p align="center">
+  <img src="public/favicon.svg" alt="Logo de Off The Record" width="84" height="84" />
+</p>
 
-> **Tu historia musical, medida al milímetro y sin filtros.**  
-> Aplicación web 100 % *client-side* de *storytelling* musical, análisis de ADN acústico, Explorador interactivo de pistas/álbumes, tarjetas PNG verticales `1080×1920` y narrativa editorial opcional **BYOK (*Bring Your Own Key*)** a partir de CSVs de [Exportify](https://exportify.net/).
+<h1 align="center">OFF THE RECORD</h1>
 
-**Idioma:** Español · [Read in English](./README.md)  
-**Demo en vivo:** [off-the-record.urion-sertor.workers.dev](https://off-the-record.urion-sertor.workers.dev/) (`incluye biblioteca de ejemplo en 1 clic — sin login de Spotify ni API Key`)
+<p align="center">
+  <strong>Tu historia musical, medida al milímetro y sin filtros.</strong><br/>
+  <em>Storytelling</em> musical 100 % <em>client-side</em>, análisis de ADN acústico, Explorador interactivo, tarjetas PNG <code>1080×1920</code> y narrativa IA opcional <strong>BYOK</strong> desde CSVs de <a href="https://exportify.net/">Exportify</a>.
+</p>
 
-![Off The Record — Dossier Editorial](./docs/screenshots/story-dossier-desktop.png)
+<p align="center">
+  <a href="README.md">English</a> · <strong>Español</strong>
+</p>
+
+<p align="center">
+  <a href="https://off-the-record.urion-sertor.workers.dev/"><img src="https://img.shields.io/badge/Demo%20en%20vivo-Biblioteca%20de%20ejemplo-E2583E?style=flat-square&labelColor=0D0C0B&color=E2583E" alt="Demo en vivo" /></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-Tests%20%7C%20Build%20%7C%20Gitleaks-629C7A?style=flat-square&labelColor=0D0C0B&color=629C7A" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Privacidad-100%25%20Client--Side-9C9488?style=flat-square&labelColor=0D0C0B&color=9C9488" alt="100% Client-Side" />
+  <img src="https://img.shields.io/badge/Modo%20IA-BYOK%20Opcional-C8A25A?style=flat-square&labelColor=0D0C0B&color=C8A25A" alt="Modo IA BYOK Opcional" />
+</p>
+
+<p align="center">
+  <strong>Demo en vivo:</strong> <a href="https://off-the-record.urion-sertor.workers.dev/">off-the-record.urion-sertor.workers.dev</a> · <sub>sin login de Spotify ni API Key</sub>
+</p>
+
+---
+
+<p align="center">
+  <img src="docs/screenshots/story-dossier-desktop.png" alt="Off The Record — Dossier Editorial" width="100%" />
+</p>
 
 ---
 

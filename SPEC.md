@@ -1,7 +1,7 @@
 # SPEC.md — Off The Record (V1)
 
 > **Perfil de rigor:** `Perfil 1 — SDD Pragmático` (motor puro blindado con TDD + UI ágil regida por [DESIGN.md](DESIGN.md)).
-> **Origen del producto:** [idea.md](idea.md) y estrategia de portfolio en `F:\Code\ROADMAP_PROYECTOS.md` (Ola 2 · Repo privado + Live Demo pública en Cloudflare Pages a coste `0 €`).
+> **Origen del producto:** [idea.md](idea.md) (despliegue 100 % estático con Live Demo pública en Cloudflare a coste `0 €`).
 
 ---
 
