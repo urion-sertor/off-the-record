@@ -15,7 +15,11 @@ import {
   type ExplorerSortSpec,
   type ExplorerTrackRow,
 } from '../../core/explorer';
-import { formatKeyModeLabel, formatShortKeyModeLabel } from '../../core/stats';
+import {
+  formatKeyModeLabel,
+  formatPitchClassName,
+  formatShortKeyModeLabel,
+} from '../../core/stats';
 import type { Locale } from '../../core/stories';
 import {
   formatArtistsList,
@@ -54,15 +58,12 @@ function formatKeyShort(key: number | null, mode: number | null): string {
   if (mode === 0 || mode === 1) {
     return formatShortKeyModeLabel(key, mode);
   }
-  return formatShortKeyModeLabel(key, 1).replace(/m$/, '');
+  return formatPitchClassName(key);
 }
 
 function formatKeyLong(key: number | null, mode: number | null, locale: Locale): string {
   if (key === null || key < 0 || key > 11) return '—';
-  if (mode === 0 || mode === 1) {
-    return formatKeyModeLabel(key, mode, locale);
-  }
-  return '—';
+  return formatKeyModeLabel(key, mode, locale);
 }
 
 const UNIT_FEATURES = [

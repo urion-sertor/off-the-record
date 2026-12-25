@@ -220,7 +220,7 @@ export function ExplorerView({
 
   function handleToggleBpmBin(bin: BpmBin) {
     const targetMin = bin.min === 0 ? null : bin.min;
-    const targetMax = bin.max === null ? null : bin.min === 0 ? 79 : bin.max;
+    const targetMax = bin.max === null ? null : bin.max - 1;
     setFilters((prev) => {
       const same = prev.bpmMin === targetMin && prev.bpmMax === targetMax;
       return {

@@ -376,6 +376,49 @@ describe('BYOK AI adapters with mocked fetch', () => {
     expect(missingKey.ok).toBe(false);
     expect(fetchNotCalled).not.toHaveBeenCalled();
   });
+
+  it('maps mid-stream AbortError and body read failures to ABORTED / NETWORK_OR_CORS instead of PRIVACY_VIOLATION', async () => {
+    const fetchAbortBody = vi.fn<FetchLike>(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => {
+        const abortErr = new Error('The operation was aborted.');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      },
+    }) as unknown as Response);
+
+    const aborted = await generateStoryNarrative({
+      config: { provider: 'gemini', apiKey: 'AIzaValid', model: 'gemini-3.5-flash' },
+      analysis,
+      locale: 'es',
+      fetchImpl: fetchAbortBody,
+    });
+    expect(aborted.ok).toBe(false);
+    if (!aborted.ok) {
+      expect(aborted.error.code).toBe('ABORTED');
+      expect(aborted.error.code).not.toBe('PRIVACY_VIOLATION');
+    }
+
+    const fetchStreamError = vi.fn<FetchLike>(async () => ({
+      ok: true,
+      status: 200,
+      text: async () => {
+        throw new TypeError('network stream interrupted');
+      },
+    }) as unknown as Response);
+
+    const streamFail = await generateStoryNarrative({
+      config: { provider: 'openai', apiKey: 'sk-valid', model: 'gpt-4.1-mini' },
+      analysis,
+      locale: 'en',
+      fetchImpl: fetchStreamError,
+    });
+    expect(streamFail.ok).toBe(false);
+    if (!streamFail.ok) {
+      expect(streamFail.error.code).toBe('NETWORK_OR_CORS');
+    }
+  });
 });
 
 describe('BYOK key storage hygiene (sessionStorage default / localStorage opt-in)', () => {

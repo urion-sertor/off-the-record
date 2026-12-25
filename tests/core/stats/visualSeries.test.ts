@@ -101,6 +101,13 @@ describe('visualSeries pure stats helpers', () => {
     expect(sampled.points.length).toBe(5);
     expect(sampled.points[0]?.trackUri).toBe('spotify:track:0');
     expect(sampled.points[4]?.trackUri).toBe('spotify:track:11');
+
+    // Edge case: maxPoints = 1 must not divide by zero
+    const singlePoint = extractQuadrantPoints(dataset.tracks, 1);
+    expect(singlePoint.totalClassified).toBe(12);
+    expect(singlePoint.isSampled).toBe(true);
+    expect(singlePoint.points).toHaveLength(1);
+    expect(singlePoint.points[0]?.trackUri).toBe('spotify:track:0');
   });
 
   it('resolves exact spotlight tracks for primary and global roles', () => {

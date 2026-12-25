@@ -75,10 +75,17 @@ export function ByokModal({
 
   useDialogA11y(isOpen, dialogRef, onClose);
 
-  const privacyInspection = useMemo(() => {
+  const privacyInspectionResult = useMemo(() => {
     if (!isOpen || !isInspectorOpen || !analysis) return null;
-    const payload = buildSummaryPayload(analysis, locale);
-    return inspectSummaryPayloadPrivacy(payload);
+    try {
+      const payload = buildSummaryPayload(analysis, locale);
+      return { ok: true as const, data: inspectSummaryPayloadPrivacy(payload) };
+    } catch (error) {
+      return {
+        ok: false as const,
+        reason: error instanceof Error ? error.message : 'Privacy inspection blocked.',
+      };
+    }
   }, [analysis, isInspectorOpen, isOpen, locale]);
 
   if (!isOpen) return null;
@@ -423,7 +430,7 @@ export function ByokModal({
                   setClearedNotice(false);
                   setDraft((prev) => ({ ...prev, apiKey: event.target.value }));
                 }}
-                placeholder={activeCatalog.keyPlaceholder}
+                placeholder={activeCatalog.keyPlaceholder[locale]}
                 spellCheck={false}
                 autoComplete="off"
                 className="font-mono-tabular w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-2 pl-9 pr-10 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:border-[var(--accent-vermilion)]"
@@ -485,13 +492,13 @@ export function ByokModal({
 
             {isInspectorOpen ? (
               <div className="mt-3 border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-                {privacyInspection ? (
+                {privacyInspectionResult?.ok ? (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-3 py-2">
                       <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                         {t.byok.privacyBadgeLine(
-                          (privacyInspection.payloadBytes / 1024).toFixed(1),
-                          privacyInspection.datasetsCount,
+                          (privacyInspectionResult.data.payloadBytes / 1024).toFixed(1),
+                          privacyInspectionResult.data.datasetsCount,
                         )}
                       </span>
                       <span className="font-mono-tabular text-[11px] text-[var(--state-ok)]">
@@ -499,9 +506,13 @@ export function ByokModal({
                       </span>
                     </div>
                     <pre className="font-mono-tabular max-h-56 overflow-auto p-3 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
-                      {privacyInspection.payloadJson}
+                      {privacyInspectionResult.data.payloadJson}
                     </pre>
                   </>
+                ) : privacyInspectionResult && !privacyInspectionResult.ok ? (
+                  <p role="alert" className="px-3 py-3 text-xs text-[var(--state-error)]">
+                    {privacyInspectionResult.reason}
+                  </p>
                 ) : (
                   <p className="px-3 py-3 text-xs text-[var(--ink-secondary)]">
                     {t.byok.privacyInspectorNoData}

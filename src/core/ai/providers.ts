@@ -80,7 +80,7 @@ export const AI_PROVIDER_CATALOG: Record<AiProviderId, AiProviderCatalogEntry> =
     id: 'gemini',
     label: 'Google Gemini',
     shortLabel: 'Gemini',
-    keyPlaceholder: 'AIza...',
+    keyPlaceholder: { es: 'AIza...', en: 'AIza...' },
     keyDocsUrl: 'https://aistudio.google.com/apikey',
     defaultModel: 'gemini-3.5-flash',
     presets: [
@@ -110,7 +110,7 @@ export const AI_PROVIDER_CATALOG: Record<AiProviderId, AiProviderCatalogEntry> =
     id: 'openai',
     label: 'OpenAI',
     shortLabel: 'OpenAI',
-    keyPlaceholder: 'sk-...',
+    keyPlaceholder: { es: 'sk-...', en: 'sk-...' },
     keyDocsUrl: 'https://platform.openai.com/api-keys',
     defaultModel: 'gpt-4.1-mini',
     presets: [
@@ -140,7 +140,7 @@ export const AI_PROVIDER_CATALOG: Record<AiProviderId, AiProviderCatalogEntry> =
     id: 'anthropic',
     label: 'Anthropic Claude',
     shortLabel: 'Anthropic',
-    keyPlaceholder: 'sk-ant-...',
+    keyPlaceholder: { es: 'sk-ant-...', en: 'sk-ant-...' },
     keyDocsUrl: 'https://console.anthropic.com/settings/keys',
     defaultModel: 'claude-sonnet-5-5',
     presets: [
@@ -165,7 +165,10 @@ export const AI_PROVIDER_CATALOG: Record<AiProviderId, AiProviderCatalogEntry> =
     id: 'openai_compatible',
     label: 'Compatible OpenAI',
     shortLabel: 'Ollama / Custom',
-    keyPlaceholder: 'sk-or-... (opcional en Ollama)',
+    keyPlaceholder: {
+      es: 'sk-or-... (opcional en Ollama)',
+      en: 'sk-or-... (optional for Ollama)',
+    },
     keyDocsUrl: 'https://ollama.com/',
     defaultModel: OPENAI_COMPATIBLE_PRESETS.ollama.defaultModel,
     presets: OPENAI_COMPATIBLE_PRESETS.ollama.suggestedModels,

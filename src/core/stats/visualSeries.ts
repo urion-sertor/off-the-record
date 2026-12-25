@@ -174,6 +174,13 @@ export function extractQuadrantPoints(
   }
 
   // Deterministic evenly-spaced sampling to keep large SVG scatter plots responsive.
+  if (limit === 1) {
+    return {
+      points: [allPoints[0]!],
+      totalClassified: allPoints.length,
+      isSampled: true,
+    };
+  }
   const sampled: QuadrantTrackPoint[] = [];
   const step = (allPoints.length - 1) / (limit - 1);
   for (let i = 0; i < limit; i++) {

@@ -145,7 +145,7 @@ export function ExplorerAcousticLab({
 
   const isBpmBinActive = (bin: BpmBin) => {
     const targetMin = bin.min === 0 ? null : bin.min;
-    const targetMax = bin.max === null ? null : bin.min === 0 ? 79 : bin.max;
+    const targetMax = bin.max === null ? null : bin.max - 1;
     return filters.bpmMin === targetMin && filters.bpmMax === targetMax;
   };
 

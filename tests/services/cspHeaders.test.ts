@@ -67,6 +67,7 @@ describe('Cloudflare Pages public/_headers security contract', () => {
     expect(tokens).toContain('https://openrouter.ai');
     expect(tokens).toContain('http://localhost:*');
     expect(tokens).toContain('http://127.0.0.1:*');
+    expect(tokens).toContain('http://[::1]:*');
     expect(tokens).not.toContain('https:');
     expect(tokens).not.toContain('http:');
     expect(tokens).not.toContain('*');

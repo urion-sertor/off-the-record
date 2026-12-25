@@ -329,6 +329,31 @@ describe('Story to Explorer deep-link preset resolvers (S-05b)', () => {
     expect(artistPreset.tab).toBe('tracks');
     expect(artistPreset.filters?.artist).toBe('Portishead');
 
+    // Dynamic AI spectrum leaning mainstream even when titled "Underground vs Mainstream"
+    const mainstreamSpectrum: AiContradictionSpectrum = {
+      title: 'Underground vs Mainstream',
+      leftPole: 'Underground',
+      rightPole: 'Mainstream',
+      balanceRatio: 85,
+      take: 'Tu rotación se inclina claramente hacia hits globales.',
+      severity: 'highlight',
+    };
+    const mainstreamPreset = resolveSpectrumExplorerPreset(mainstreamSpectrum, analysis, story);
+    expect(mainstreamPreset.tab).toBe('tracks');
+    expect(mainstreamPreset.filters?.popularityMin).toBe(70);
+
+    // Whole-phrase matching: short genre "soul" must not falsely match inside unrelated words
+    const noSubstringSpectrum: AiContradictionSpectrum = {
+      title: 'Energía y popularidad',
+      leftPole: 'Pistas tranquilas',
+      rightPole: 'Pulso tenso',
+      balanceRatio: 74,
+      take: 'Tu tensión domina el cuadrante.',
+      severity: 'notice',
+    };
+    const noSubstringPreset = resolveSpectrumExplorerPreset(noSubstringSpectrum, analysis, story);
+    expect(noSubstringPreset.filters?.genre).toBeUndefined();
+
     // Dynamic AI spectrum mentioning Tension / minor keys
     const tensionSpectrum: AiContradictionSpectrum = {
       title: 'Pulso de Tensión nocturna',

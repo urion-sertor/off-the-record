@@ -377,6 +377,16 @@ export function App() {
         setAiError(null);
       }
       setErrors(failed);
+    } catch {
+      setErrors([
+        {
+          code: 'EMPTY_FILE',
+          message: {
+            es: 'No se pudo leer uno o más archivos locales en el navegador.',
+            en: 'Could not read one or more local files in the browser.',
+          },
+        },
+      ]);
     } finally {
       setIsLoading(false);
       setLoadingKind(null);
